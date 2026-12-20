@@ -1,7 +1,8 @@
 import { useState } from "react"
 import { motion } from "framer-motion"
-import { Toaster, toast } from "react-hot-toast"
+import { toast } from "react-hot-toast"
 import API_URL from "./config"
+import { readError } from "./api"
 
 function Auth({ onLogin }) {
     const [isRegister, setIsRegister] = useState(false)
@@ -27,11 +28,13 @@ function Auth({ onLogin }) {
                 body: JSON.stringify({ email, password })
             })
 
-            const data = await response.json()
-
             if (!response.ok) {
-                throw new Error(data.message || "Authentication failed")
+                throw new Error(await readError(response, isRegister
+                    ? "Could not create the account. Check your email and use a password of at least 6 characters."
+                    : "Invalid email or password"))
             }
+
+            const data = await response.json()
 
             if (data.token) {
                 onLogin(data.token)
@@ -40,15 +43,17 @@ function Auth({ onLogin }) {
                 toast.error("Invalid email or password")
             }
         } catch (error) {
-            toast.error(error.message || "Something went wrong")
+            // fetch throws a TypeError when the server cannot be reached
+            toast.error(error instanceof TypeError
+                ? "Cannot reach the server. Please try again."
+                : error.message)
         } finally {
             setLoading(false)
         }
     }
 
     return (
-        <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.15),_transparent_45%),linear-gradient(135deg,_#0f172a,_#111827)] flex items-center justify-center p-4">
-            <Toaster position="top-right" />
+        <div className="min-h-[70vh] flex items-center justify-center">
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -60,7 +65,7 @@ function Auth({ onLogin }) {
                     </div>
                     <h1 className="text-2xl font-bold text-slate-900">Art Gallery Portal</h1>
                     <p className="text-slate-500 text-sm mt-1">
-                        {isRegister ? "Create your account to manage the collection" : "Sign in to explore and curate the gallery"}
+                        {isRegister ? "Create your gallery account" : "Sign in to manage the gallery"}
                     </p>
                 </div>
 
