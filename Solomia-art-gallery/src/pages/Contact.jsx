@@ -1,14 +1,18 @@
 import { useState } from "react";
 import API_URL from "../config";
+import { readError } from "../api";
 
 function Contact() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState("");
+  const [sending, setSending] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setStatus("");
+    setSending(true);
 
     const payload = {
       name,
@@ -26,7 +30,8 @@ function Contact() {
       });
 
       if (!response.ok) {
-        throw new Error("Failed to send message");
+        setStatus(await readError(response, "Something went wrong. Please try again."));
+        return;
       }
 
       setStatus("Your message has been sent.");
@@ -35,7 +40,9 @@ function Contact() {
       setMessage("");
     } catch (error) {
       console.error("Contact form error:", error);
-      setStatus("Something went wrong. Please try again.");
+      setStatus("Cannot reach the gallery. Please try again in a moment.");
+    } finally {
+      setSending(false);
     }
   };
 
@@ -51,6 +58,9 @@ function Contact() {
           <input
             type="text"
             placeholder="Name"
+            aria-label="Name"
+            minLength={2}
+            maxLength={100}
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
@@ -60,6 +70,7 @@ function Contact() {
           <input
             type="email"
             placeholder="you@example.com"
+            aria-label="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -68,6 +79,8 @@ function Contact() {
 
           <textarea
             placeholder="Message"
+            aria-label="Message"
+            maxLength={1000}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             rows="5"
@@ -78,13 +91,14 @@ function Contact() {
 
         <button
           type="submit"
-          className="mt-6 w-full rounded-lg bg-pink-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-pink-500"
+          disabled={sending}
+          className="mt-6 w-full rounded-lg bg-pink-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-pink-500 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Send message
+          {sending ? "Sending..." : "Send message"}
         </button>
 
         {status && (
-          <p className="mt-4 text-sm text-stone-200">{status}</p>
+          <p role="status" className="mt-4 text-sm text-stone-200">{status}</p>
         )}
       </form>
     </div>
