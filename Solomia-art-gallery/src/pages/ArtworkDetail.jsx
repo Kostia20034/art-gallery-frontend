@@ -1,21 +1,27 @@
 import { useState, useEffect } from "react"
 import { useParams, useNavigate } from "react-router-dom"
 import API_URL from "../config"
+import NotFound from "./NotFound"
 
 function ArtworkDetail() {
     const { id } = useParams()
     const navigate = useNavigate()
     const [artwork, setArtwork] = useState(null)
     const [loading, setLoading] = useState(true)
+    const [failed, setFailed] = useState(false)
 
     useEffect(() => {
         const loadArtwork = async () => {
             try {
                 const response = await fetch(`${API_URL}/api/v1/artworks/${id}`)
-                const data = await response.json()
-                setArtwork(data)
+                if (response.ok) {
+                    setArtwork(await response.json())
+                } else if (response.status >= 500) {
+                    setFailed(true)
+                }
             } catch (error) {
                 console.error("Error loading artwork", error)
+                setFailed(true)
             } finally {
                 setLoading(false)
             }
@@ -31,6 +37,20 @@ function ArtworkDetail() {
                 <p className="text-sm text-purple-200 tracking-wide">Loading artwork details...</p>
             </div>
         </div>
+    )
+
+    if (failed) return (
+        <NotFound
+            title="Could not load this artwork"
+            message="The gallery server did not respond. Please try again in a moment."
+        />
+    )
+
+    if (!artwork) return (
+        <NotFound
+            title="Artwork not found"
+            message="This piece does not exist or is no longer in the collection."
+        />
     )
 
     return (
