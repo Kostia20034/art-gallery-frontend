@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import API_URL from "../config";
 import { readError } from "../api";
+import { CATEGORIES, categoryLabel } from "../categories";
 
 // fetch only throws when the network fails, so a refused request has to be
 // turned into an error here or it would be reported as a success.
@@ -394,12 +395,9 @@ function AdminDashboard({ token }) {
                                         onChange={(e) => setCategory(e.target.value)}
                                         className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-purple-500 transition"
                                     >
-                                        <option value="LANDSCAPE">Landscape</option>
-                                        <option value="ANIMALS">Animals</option>
-                                        <option value="PORTRAIT">Portrait</option>
-                                        <option value="ABSTRACT">Abstract</option>
-                                        <option value="STILL_LIFE">Still Life</option>
-                                        <option value="OTHER">Other</option>
+                                        {CATEGORIES.map(({ value, label }) => (
+                                            <option key={value} value={value}>{label}</option>
+                                        ))}
                                     </select>
                                 </div>
 
@@ -535,7 +533,7 @@ function AdminDashboard({ token }) {
                                             </td>
                                             <td className="py-4 px-6 text-sm text-indigo-300 font-medium">
                                                 <span className="bg-indigo-950/40 border border-indigo-900/60 px-2.5 py-1 rounded-md">
-                                                    {artwork.category}
+                                                    {categoryLabel(artwork.category)}
                                                 </span>
                                             </td>
                                             <td className="py-4 px-6 text-right space-x-2 whitespace-nowrap">
