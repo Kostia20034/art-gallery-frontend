@@ -173,3 +173,35 @@ test("arrow keys move between artworks, except while zoomed in", async () => {
     await userEvent.keyboard("{ArrowRight}")
     expect(await screen.findByRole("heading", { name: "Rivers" })).toBeTruthy()
 })
+
+const sendMessage = async () => {
+    await userEvent.type(screen.getByPlaceholderText("Name"), "Mina")
+    await userEvent.type(screen.getByPlaceholderText("you@example.com"), "mina@example.com")
+    await userEvent.type(screen.getByPlaceholderText("Message"), "Hello")
+    await userEvent.click(screen.getByRole("button", { name: "Send message" }))
+}
+
+test("the contact form confirms a sent message and clears itself", async () => {
+    open("/contact", () => json({}, 201))
+    await sendMessage()
+    expect(await screen.findByText("Your message has been sent.")).toBeTruthy()
+    expect(screen.getByPlaceholderText("Message").value).toBe("")
+})
+
+test("the contact form explains a refusal and keeps the text", async () => {
+    open("/contact", () => json({ message: "Invalid email format" }, 400))
+    await sendMessage()
+    expect(await screen.findByText("Invalid email format")).toBeTruthy()
+    expect(screen.getByPlaceholderText("Message").value).toBe("Hello")
+})
+
+test("the admin list loads again after a save", async () => {
+    localStorage.setItem("token", token("ROLE_ADMIN"))
+    open("/admin", () => json(art))
+    const lists = () => fetch.mock.calls.filter(([url, options]) => !options && url.includes("size=10")).length
+    await userEvent.click(await screen.findByRole("button", { name: "Edit" }))
+    const before = lists()
+    await userEvent.click(screen.getByRole("button", { name: "Save Changes" }))
+    expect(await screen.findByText("Artwork updated successfully!")).toBeTruthy()
+    await waitFor(() => expect(lists()).toBe(before + 1))
+})
