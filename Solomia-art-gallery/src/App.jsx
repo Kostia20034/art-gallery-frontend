@@ -50,7 +50,10 @@ function App() {
         <MotionConfig reducedMotion="user">
         <BrowserRouter>
             <div className={backgroundClass}>
-                <Toaster position="top-right" />
+                <Toaster
+                    position="top-right"
+                    toastOptions={{ style: { background: "#292524", color: "#fafaf9" } }}
+                />
 
                 <Navbar isAdmin={isAdmin} isLoggedIn={isLoggedIn} onLogout={handleLogout} />
                 
