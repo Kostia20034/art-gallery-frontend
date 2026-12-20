@@ -1,5 +1,16 @@
 import { useState, useEffect } from "react";
 import API_URL from "../config";
+import { readError } from "../api";
+
+// fetch only throws when the network fails, so a refused request has to be
+// turned into an error here or it would be reported as a success.
+const ensureOk = async (response, action) => {
+    if (response.ok) return response;
+    const fallback = response.status === 401 || response.status === 403
+        ? `${action}: the server refused the request. Try logging in again.`
+        : `${action} (error ${response.status})`;
+    throw new Error(await readError(response, fallback));
+};
 
 function AdminDashboard({ token }) {
 
@@ -63,11 +74,12 @@ function AdminDashboard({ token }) {
             const response = await fetch(`${API_URL}/api/v1/contact`, {
                 headers: requestHeaders
             });
+            await ensureOk(response, "Failed to load messages");
             const data = await response.json();
             setMessages(data || []);
         } catch (error) {
             console.error("Error fetching messages:", error);
-            showToast("Failed to load messages", "error");
+            showToast(error.message || "Failed to load messages", "error");
         } finally {
             setLoadingMessages(false);
         }
@@ -192,8 +204,8 @@ function AdminDashboard({ token }) {
     // SAVE OPERATION (POST / PUT)
     // =========================
     const saveArtwork = async () => {
-        if (!title || !imageUrl) {
-            showToast("Please fill in required fields (Title and Image URL)", "error");
+        if (title.trim().length < 2 || !description.trim() || !imageUrl.trim()) {
+            showToast("Please fill in Title (at least 2 characters), Description and Image URL", "error");
             return;
         }
 
@@ -209,7 +221,7 @@ function AdminDashboard({ token }) {
 
         try {
             if (editingArtwork) {
-                await fetch(
+                const response = await fetch(
                     `${API_URL}/api/v1/artworks/${editingArtwork.id}`,
                     {
                         method: "PUT",
@@ -217,9 +229,10 @@ function AdminDashboard({ token }) {
                         body: JSON.stringify(artworkData)
                     }
                 );
+                await ensureOk(response, "Failed to save artwork");
                 showToast("Artwork updated successfully!");
             } else {
-                await fetch(
+                const response = await fetch(
                     `${API_URL}/api/v1/artworks`,
                     {
                         method: "POST",
@@ -227,6 +240,7 @@ function AdminDashboard({ token }) {
                         body: JSON.stringify(artworkData)
                     }
                 );
+                await ensureOk(response, "Failed to save artwork");
                 showToast("New artwork added successfully!");
             }
 
@@ -235,7 +249,7 @@ function AdminDashboard({ token }) {
             await fetchArtworks();
         } catch (error) {
             console.error("Error saving artwork:", error);
-            showToast("Failed to save artwork", "error");
+            showToast(error.message || "Failed to save artwork", "error");
         } finally {
             setSaving(false);
         }
@@ -250,18 +264,19 @@ function AdminDashboard({ token }) {
         }
 
         try {
-            await fetch(
+            const response = await fetch(
                 `${API_URL}/api/v1/artworks/${id}`,
                 {
                     method: "DELETE",
                     headers: requestHeaders
                 }
             );
+            await ensureOk(response, "Failed to delete artwork");
             showToast("Artwork deleted successfully!");
             await fetchArtworks();
         } catch (error) {
             console.error("Error deleting artwork:", error);
-            showToast("Failed to delete artwork", "error");
+            showToast(error.message || "Failed to delete artwork", "error");
         }
     };
 
@@ -335,9 +350,10 @@ function AdminDashboard({ token }) {
                                 </div>
 
                                 <div className="md:col-span-2">
-                                    <label className="block text-xs font-bold text-purple-300 uppercase tracking-wider mb-1">Description</label>
+                                    <label className="block text-xs font-bold text-purple-300 uppercase tracking-wider mb-1">Description *</label>
                                     <textarea
                                         value={description}
+                                        maxLength={1000}
                                         onChange={(e) => setDescription(e.target.value)}
                                         rows="3"
                                         className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-purple-500 transition resize-none"
