@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom"; // Router components for navigation
 import { useState } from "react"; // hook for managing state in functional components
+import { MotionConfig } from "framer-motion";
 import { Toaster } from "react-hot-toast";
 import Gallery from "./pages/Gallery";
 import ArtworkDetail from "./pages/ArtworkDetail";
@@ -42,9 +43,11 @@ function App() {
         setToken(null);
     };
 
-    const backgroundClass = "min-h-screen w-full bg-gradient-to-tr from-cyan-500 via-blue-600 via-purple-600 to-pink-500 text-slate-100 font-sans antialiased selection:bg-pink-500/30";
+    const backgroundClass = "min-h-screen w-full bg-stone-950 text-stone-100 font-sans antialiased selection:bg-pink-500/30";
 
     return (
+        // "user" turns movement off for people who ask their system for less motion
+        <MotionConfig reducedMotion="user">
         <BrowserRouter>
             <div className={backgroundClass}>
                 <Toaster position="top-right" />
@@ -75,6 +78,7 @@ function App() {
 
             </div>
         </BrowserRouter>
+        </MotionConfig>
     );
 }
 

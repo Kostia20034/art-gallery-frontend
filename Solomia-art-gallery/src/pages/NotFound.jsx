@@ -6,12 +6,12 @@ function NotFound({
 }) {
     return (
         <div className="flex items-center justify-center min-h-[70vh] px-4">
-            <div className="w-full max-w-md rounded-3xl border border-purple-900/50 bg-slate-900/80 p-10 text-center shadow-2xl">
+            <div className="w-full max-w-md rounded-lg border border-stone-800 bg-stone-900 p-10 text-center">
                 <h1 className="text-3xl font-bold text-white">{title}</h1>
-                <p className="mt-3 text-slate-300">{message}</p>
+                <p className="mt-3 text-stone-300">{message}</p>
                 <Link
                     to="/"
-                    className="mt-6 inline-block rounded-xl bg-purple-700 px-6 py-2.5 font-medium text-white transition-colors hover:bg-purple-600"
+                    className="mt-6 inline-block rounded-lg bg-pink-600 px-6 py-2.5 font-medium text-white transition-colors hover:bg-pink-500"
                 >
                     Back to Gallery
                 </Link>

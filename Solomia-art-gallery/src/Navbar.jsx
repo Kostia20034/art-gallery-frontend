@@ -2,7 +2,7 @@ import { Link } from "react-router-dom"
 
 function Navbar({ isAdmin, isLoggedIn, onLogout }) {
     return (
-        <nav className="bg-gradient-to-r from-indigo-950 via-purple-900 to-pink-900 px-4 sm:px-6 py-4 flex flex-wrap justify-between items-center gap-x-6 gap-y-3 shadow-lg">
+        <nav className="border-b border-stone-800 bg-stone-950 px-4 sm:px-6 py-4 flex flex-wrap justify-between items-center gap-x-6 gap-y-3">
             
             {/* Logo */}
             <Link to="/" className="text-2xl font-bold text-white tracking-wide hover:text-pink-300 transition-colors">
@@ -13,7 +13,7 @@ function Navbar({ isAdmin, isLoggedIn, onLogout }) {
             <div className="flex items-center gap-6">
                 <Link
                     to="/"
-                    className="text-purple-200 hover:text-white transition-colors font-medium"
+                    className="text-stone-300 hover:text-white transition-colors font-medium"
                 >
                     Gallery
                 </Link>
@@ -21,7 +21,7 @@ function Navbar({ isAdmin, isLoggedIn, onLogout }) {
                 {isAdmin && (
                     <Link
                         to="/admin"
-                        className="text-purple-200 hover:text-white transition-colors font-medium"
+                        className="text-stone-300 hover:text-white transition-colors font-medium"
                     >
                         Admin
                     </Link>
@@ -29,7 +29,7 @@ function Navbar({ isAdmin, isLoggedIn, onLogout }) {
                 {!isAdmin && (
                     <Link
                         to="/contact"
-                        className="text-purple-200 hover:text-white transition-colors font-medium"
+                        className="text-stone-300 hover:text-white transition-colors font-medium"
                     >
                         Contact
                     </Link>
@@ -45,7 +45,7 @@ function Navbar({ isAdmin, isLoggedIn, onLogout }) {
                 ) : (
                     <Link
                         to="/login"
-                        className="text-purple-200 hover:text-white transition-colors font-medium"
+                        className="text-stone-300 hover:text-white transition-colors font-medium"
                     >
                         Login
                     </Link>

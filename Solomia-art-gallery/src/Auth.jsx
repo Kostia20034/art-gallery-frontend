@@ -57,39 +57,39 @@ function Auth({ onLogin }) {
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl p-8 w-full max-w-md border border-white/30"
+                className="bg-stone-900 rounded-lg p-8 w-full max-w-md border border-stone-800"
             >
                 <div className="text-center mb-8">
-                    <div className="w-14 h-14 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
-                        <span className="text-white font-bold text-2xl">A</span>
+                    <div className="w-14 h-14 bg-pink-600 rounded-lg flex items-center justify-center mx-auto mb-4">
+                        <span className="text-white font-bold text-2xl">S</span>
                     </div>
-                    <h1 className="text-2xl font-bold text-slate-900">Art Gallery Portal</h1>
-                    <p className="text-slate-500 text-sm mt-1">
+                    <h1 className="text-2xl font-bold text-white">Solomia's Gallery</h1>
+                    <p className="text-stone-400 text-sm mt-1">
                         {isRegister ? "Create your gallery account" : "Sign in to manage the gallery"}
                     </p>
                 </div>
 
                 <div className="space-y-4">
                     <div>
-                        <label className="text-sm font-medium text-slate-700 block mb-1.5">Email</label>
+                        <label className="text-sm font-medium text-stone-300 block mb-1.5">Email</label>
                         <input
                             type="email"
                             placeholder="you@example.com"
                             value={email}
                             onChange={e => setEmail(e.target.value)}
                             onKeyDown={e => e.key === "Enter" && handleSubmit()}
-                            className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm text-slate-900 placeholder:text-slate-400 bg-white"
+                            className="w-full px-4 py-2.5 border border-stone-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 text-sm text-stone-100 placeholder:text-stone-500 bg-stone-950"
                         />
                     </div>
                     <div>
-                        <label className="text-sm font-medium text-slate-700 block mb-1.5">Password</label>
+                        <label className="text-sm font-medium text-stone-300 block mb-1.5">Password</label>
                         <input
                             type="password"
                             placeholder="••••••••"
                             value={password}
                             onChange={e => setPassword(e.target.value)}
                             onKeyDown={e => e.key === "Enter" && handleSubmit()}
-                            className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm text-slate-900 placeholder:text-slate-400 bg-white"
+                            className="w-full px-4 py-2.5 border border-stone-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 text-sm text-stone-100 placeholder:text-stone-500 bg-stone-950"
                         />
                     </div>
                 </div>
@@ -97,7 +97,7 @@ function Auth({ onLogin }) {
                 <button
                     onClick={handleSubmit}
                     disabled={loading}
-                    className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-2.5 rounded-xl hover:from-indigo-500 hover:to-purple-500 transition-colors font-medium mt-6 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    className="w-full bg-pink-600 text-white py-2.5 rounded-lg hover:bg-pink-500 transition-colors font-medium mt-6 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
                     {loading ? (
                         <>
@@ -111,7 +111,7 @@ function Auth({ onLogin }) {
 
                 <p
                     onClick={() => setIsRegister(!isRegister)}
-                    className="text-center text-sm text-indigo-600 cursor-pointer hover:underline mt-4"
+                    className="text-center text-sm text-pink-300 cursor-pointer hover:underline mt-4"
                 >
                     {isRegister
                         ? "Already have an account? Login"
