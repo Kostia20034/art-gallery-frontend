@@ -1,104 +1,154 @@
-import { useState, useEffect } from "react"
-import { useNavigate } from "react-router-dom"
+import { useState, useEffect, useRef } from "react"
+import { Link, useLocation, useSearchParams } from "react-router-dom"
+import { motion } from "framer-motion"
 import API_URL from "../config"
+import { CATEGORIES, categoryLabel } from "../categories"
+import Hero from "./Hero"
+
+const PAGE_SIZE = 6
+const FILTERS = [{ value: "", label: "All" }, ...CATEGORIES]
 
 function Gallery() {
-    const [artworks, setArtworks] = useState([])
-    const [loading, setLoading] = useState(true)
-    const [currentPage, setCurrentPage] = useState(0)
-    const [totalPages, setTotalPages] = useState(0)
-    const navigate = useNavigate()
+    // Filter and page live in the address, so Back and shared links keep them
+    const [searchParams, setSearchParams] = useSearchParams()
+    const { search, state } = useLocation()
+    const collectionRef = useRef(null)
+    const [result, setResult] = useState(null)
+    const [attempt, setAttempt] = useState(0)
+
+    const requested = searchParams.get("category")
+    const category = CATEGORIES.some(({ value }) => value === requested) ? requested : ""
+    const page = Math.max(1, Number.parseInt(searchParams.get("page"), 10) || 1)
+
+    const path = category ? `/category/${category}` : ""
+    const url = `${API_URL}/api/v1/artworks${path}?page=${page - 1}&size=${PAGE_SIZE}`
+    const key = `${url}#${attempt}`
 
     useEffect(() => {
+        let active = true // ignore a slow answer once another filter is picked
         const loadArtworks = async () => {
             try {
-                setLoading(true)
-                const response = await fetch(`${API_URL}/api/v1/artworks?page=${currentPage}&size=6`)
+                const response = await fetch(url)
+                if (!response.ok) throw new Error(`Request failed (${response.status})`)
                 const data = await response.json()
-                setArtworks(data.content || [])
-                setTotalPages(data.totalPages || 0)
+                if (active) setResult({ key, artworks: data.content || [], totalPages: data.totalPages || 0 })
             } catch (error) {
                 console.error("Error loading artworks", error)
-                setArtworks([])
-            } finally {
-                setLoading(false)
+                if (active) setResult({ key, failed: true })
             }
         }
 
         loadArtworks()
-    }, [currentPage])
+        return () => { active = false }
+    }, [url, key])
 
-    if (loading) return (
-        <div className="flex justify-center items-center min-h-[70vh] bg-transparent">
-            <div className="flex flex-col items-center gap-4 text-white">
-                <div className="w-12 h-12 border-4 border-purple-400 border-t-transparent rounded-full animate-spin" />
-                <p className="text-sm text-purple-200 tracking-wide">Loading the collection...</p>
-            </div>
-        </div>
-    )
+    // Coming back from an artwork: skip the intro and land on the collection
+    const toCollection = state?.toCollection
+    useEffect(() => {
+        if (toCollection) collectionRef.current.scrollIntoView({ behavior: "instant" })
+    }, [toCollection])
+
+    const loading = result?.key !== key
+
+    const show = (nextCategory, nextPage = 1) => {
+        const params = {}
+        if (nextCategory) params.category = nextCategory
+        if (nextPage > 1) params.page = String(nextPage)
+        setSearchParams(params, { preventScrollReset: true })
+    }
+
+    const pagerClass = "rounded-lg border border-stone-700 px-5 py-2 text-stone-200 transition-colors hover:border-stone-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
 
     return (
-        <div className="min-h-screen px-6 py-8">
-            <div className="max-w-6xl mx-auto">
-                <div className="text-center mb-8">
-                    <h1 className="text-4xl font-bold text-white tracking-tight">Art Collection</h1>
-                    <p className="text-purple-200/80 mt-2">Discover standout pieces from the gallery catalog</p>
+        <div className="mx-auto max-w-6xl">
+            <Hero />
+
+            <section ref={collectionRef} id="collection" className="min-h-screen scroll-mt-6">
+                <h2 className="text-3xl font-bold tracking-tight text-white">Collection</h2>
+
+                <div role="group" aria-label="Filter by category" className="mb-8 mt-5 flex flex-wrap gap-2">
+                    {FILTERS.map(({ value, label }) => (
+                        <button
+                            key={label}
+                            aria-pressed={category === value}
+                            onClick={() => show(value)}
+                            className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${category === value
+                                ? "border-white bg-white text-stone-950"
+                                : "border-stone-700 text-stone-300 hover:border-stone-500 hover:text-white"
+                                }`}
+                        >
+                            {label}
+                        </button>
+                    ))}
                 </div>
 
-                {artworks.length === 0 ? (
-                    <div className="rounded-3xl border border-purple-900/50 bg-slate-900/70 p-10 text-center text-slate-300 shadow-xl">
-                        <p className="text-lg font-semibold">No artworks are available right now.</p>
-                        <p className="text-sm text-slate-400 mt-2">Please check back soon or refresh the collection.</p>
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {artworks.map(artwork => (
-                            <div
-                                key={artwork.id}
-                                onClick={() => navigate(`/artwork/${artwork.id}`)}
-                                className="group bg-slate-900/80 rounded-3xl overflow-hidden cursor-pointer hover:-translate-y-1 transition-all duration-300 shadow-xl border border-purple-900/50"
-                            >
-                                <img
-                                    src={artwork.imageUrl}
-                                    alt={artwork.title}
-                                    className="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-300"
-                                />
-                                <div className="p-4">
-                                    <h2 className="text-white font-semibold text-lg mb-2">{artwork.title}</h2>
-                                    <div className="flex items-center justify-between">
-                                        <span className="bg-purple-900/70 text-purple-200 text-xs px-3 py-1 rounded-full">
-                                            {artwork.category}
-                                        </span>
-                                        <span className="text-slate-400 text-sm">View details</span>
-                                    </div>
-                                </div>
+                {loading ? (
+                    <div role="status" aria-label="Loading the collection" className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+                        {Array.from({ length: PAGE_SIZE }, (_, index) => (
+                            <div key={index} className="animate-pulse">
+                                <div className="aspect-[4/5] rounded-lg bg-stone-800" />
+                                <div className="mt-4 h-5 w-1/2 rounded bg-stone-800" />
+                                <div className="mt-2 h-4 w-1/4 rounded bg-stone-800" />
                             </div>
                         ))}
                     </div>
+                ) : result.failed ? (
+                    <div className="rounded-lg border border-stone-800 bg-stone-900 p-10 text-center">
+                        <p className="text-lg font-semibold text-white">The collection could not be loaded.</p>
+                        <button onClick={() => setAttempt(attempt + 1)} className={`mt-5 ${pagerClass}`}>
+                            Try again
+                        </button>
+                    </div>
+                ) : result.artworks.length === 0 ? (
+                    <div className="rounded-lg border border-stone-800 bg-stone-900 p-10 text-center">
+                        <p className="text-lg font-semibold text-white">
+                            {category ? `No ${categoryLabel(category)} pieces here yet.` : "No artworks here yet."}
+                        </p>
+                        {(category || page > 1) && (
+                            <button onClick={() => show("")} className={`mt-5 ${pagerClass}`}>
+                                Show all artworks
+                            </button>
+                        )}
+                    </div>
+                ) : (
+                    <ul className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+                        {result.artworks.map((artwork, index) => (
+                            <motion.li
+                                key={artwork.id}
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.4, delay: index * 0.06 }}
+                            >
+                                <Link to={`/artwork/${artwork.id}`} state={{ from: `/${search}` }} className="group block">
+                                    <div className="aspect-[4/5] overflow-hidden rounded-lg bg-stone-900">
+                                        <img
+                                            src={artwork.imageUrl}
+                                            alt=""
+                                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                        />
+                                    </div>
+                                    <h3 className="mt-4 text-lg font-semibold text-white transition-colors group-hover:text-pink-300">
+                                        {artwork.title}
+                                    </h3>
+                                    <p className="text-sm text-stone-400">{categoryLabel(artwork.category)}</p>
+                                </Link>
+                            </motion.li>
+                        ))}
+                    </ul>
                 )}
 
-                {totalPages > 1 && (
-                    <div className="flex justify-center items-center gap-6 mt-10">
-                        <button
-                            disabled={currentPage === 0}
-                            onClick={() => setCurrentPage(currentPage - 1)}
-                            className="px-6 py-2 rounded-xl bg-purple-900/80 text-white hover:bg-purple-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                        >
+                {!loading && result.totalPages > 1 && page <= result.totalPages && (
+                    <div className="mt-12 flex items-center justify-center gap-6">
+                        <button disabled={page === 1} onClick={() => show(category, page - 1)} className={pagerClass}>
                             ← Previous
                         </button>
-                        <span className="text-purple-200 font-medium">
-                            {currentPage + 1} / {totalPages}
-                        </span>
-                        <button
-                            disabled={currentPage === totalPages - 1}
-                            onClick={() => setCurrentPage(currentPage + 1)}
-                            className="px-6 py-2 rounded-xl bg-purple-900/80 text-white hover:bg-purple-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                        >
+                        <span className="font-medium text-stone-400">{page} / {result.totalPages}</span>
+                        <button disabled={page === result.totalPages} onClick={() => show(category, page + 1)} className={pagerClass}>
                             Next →
                         </button>
                     </div>
                 )}
-            </div>
+            </section>
         </div>
     )
 }
