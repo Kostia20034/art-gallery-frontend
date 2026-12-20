@@ -1,43 +1,69 @@
-import { useState, useEffect } from "react"
-import { useParams, useNavigate } from "react-router-dom"
+import { useState, useEffect, useRef } from "react"
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom"
+import { motion } from "framer-motion"
 import API_URL from "../config"
+import { categoryLabel } from "../categories"
 import NotFound from "./NotFound"
 
 function ArtworkDetail() {
     const { id } = useParams()
     const navigate = useNavigate()
-    const [artwork, setArtwork] = useState(null)
-    const [loading, setLoading] = useState(true)
-    const [failed, setFailed] = useState(false)
+    const { state } = useLocation()
+    const [result, setResult] = useState(null)
+    const [collection, setCollection] = useState([])
+    const zoomRef = useRef(null)
 
     useEffect(() => {
+        let active = true
         const loadArtwork = async () => {
             try {
                 const response = await fetch(`${API_URL}/api/v1/artworks/${id}`)
-                if (response.ok) {
-                    setArtwork(await response.json())
-                } else if (response.status >= 500) {
-                    setFailed(true)
-                }
+                const artwork = response.ok ? await response.json() : null
+                if (active) setResult({ id, artwork, failed: response.status >= 500 })
             } catch (error) {
                 console.error("Error loading artwork", error)
-                setFailed(true)
-            } finally {
-                setLoading(false)
+                if (active) setResult({ id, artwork: null, failed: true })
             }
         }
 
+        window.scrollTo(0, 0)
         loadArtwork()
+        return () => { active = false }
     }, [id])
 
-    if (loading) return (
-        <div className="flex justify-center items-center min-h-[70vh] bg-transparent">
-            <div className="flex flex-col items-center gap-4 text-white">
-                <div className="w-12 h-12 border-4 border-purple-400 border-t-transparent rounded-full animate-spin" />
-                <p className="text-sm text-purple-200 tracking-wide">Loading artwork details...</p>
-            </div>
+    // Used only for previous/next. Covers the newest 100 pieces; without it the
+    // page still works, just without those links.
+    useEffect(() => {
+        let active = true
+        fetch(`${API_URL}/api/v1/artworks?page=0&size=100`)
+            .then(response => (response.ok ? response.json() : { content: [] }))
+            .then(data => active && setCollection(data.content || []))
+            .catch(error => console.error("Error loading the collection", error))
+        return () => { active = false }
+    }, [])
+
+    const index = collection.findIndex(item => String(item.id) === id)
+    const previous = index > 0 ? collection[index - 1] : null
+    const next = index >= 0 ? collection[index + 1] : null
+
+    useEffect(() => {
+        const onKeyDown = (event) => {
+            if (zoomRef.current?.open || event.altKey || event.ctrlKey || event.metaKey) return
+            const target = { ArrowLeft: previous, ArrowRight: next }[event.key]
+            if (target) navigate(`/artwork/${target.id}`, { state })
+        }
+        window.addEventListener("keydown", onKeyDown)
+        return () => window.removeEventListener("keydown", onKeyDown)
+    }, [previous, next, navigate, state])
+
+    if (result?.id !== id) return (
+        <div role="status" aria-label="Loading artwork" className="mx-auto grid max-w-6xl animate-pulse grid-cols-1 gap-10 pt-12 lg:grid-cols-2">
+            <div className="h-[70vh] rounded-lg bg-stone-800" />
+            <div className="h-10 w-1/2 rounded bg-stone-800" />
         </div>
     )
+
+    const { artwork, failed } = result
 
     if (failed) return (
         <NotFound
@@ -54,47 +80,61 @@ function ArtworkDetail() {
     )
 
     return (
-        <div className="min-h-screen px-6 py-8">
-            <button
-                onClick={() => navigate("/")}
-                className="text-purple-200 hover:text-white mb-6 flex items-center gap-2 transition-colors"
-            >
+        <div className="mx-auto max-w-6xl">
+            <Link to={state?.from || "/"} state={{ toCollection: true }} className="mb-6 inline-block text-stone-400 transition-colors hover:text-white">
                 ← Back to Gallery
-            </button>
+            </Link>
 
-            <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10">
-                <div className="rounded-3xl overflow-hidden shadow-2xl border border-purple-900/50 bg-slate-900/70">
-                    <img
-                        src={artwork?.imageUrl}
-                        alt={artwork?.title}
-                        className="w-full h-full object-cover"
-                    />
-                </div>
+            <motion.div
+                key={artwork.id}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4 }}
+                className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2"
+            >
+                <button
+                    onClick={() => zoomRef.current.showModal()}
+                    aria-label={`View ${artwork.title} full size`}
+                    className="mx-auto cursor-zoom-in"
+                >
+                    <img src={artwork.imageUrl} alt={artwork.title} className="max-h-[75vh] rounded-lg" />
+                </button>
 
-                <div className="flex flex-col justify-center gap-6">
-                    <div>
-                        <h1 className="text-4xl font-bold text-white">{artwork?.title}</h1>
-                        <p className="text-sm uppercase tracking-[0.3em] text-purple-300 mt-3">Featured artwork</p>
-                    </div>
-
-                    <p className="text-slate-300 text-lg leading-relaxed">
-                        {artwork?.description || "No description available for this piece yet."}
+                <div>
+                    {artwork.featured && <p className="mb-2 font-medium text-pink-300">Featured artwork</p>}
+                    <h1 className="text-4xl font-bold tracking-tight text-white">{artwork.title}</h1>
+                    <Link
+                        to={`/?category=${artwork.category}`}
+                        state={{ toCollection: true }}
+                        className="mt-2 inline-block text-stone-400 underline-offset-4 transition-colors hover:text-white hover:underline"
+                    >
+                        {categoryLabel(artwork.category)}
+                    </Link>
+                    <p className="mt-6 max-w-prose whitespace-pre-line text-lg leading-relaxed text-stone-300">
+                        {artwork.description || "No description available for this piece yet."}
                     </p>
-
-                    <div className="grid grid-cols-2 gap-4">
-                        <div className="bg-slate-900/70 rounded-2xl p-4 border border-purple-900/50">
-                            <p className="text-purple-400 text-sm mb-1">Category</p>
-                            <p className="text-white font-medium">{artwork?.category}</p>
-                        </div>
-                        <div className="bg-slate-900/70 rounded-2xl p-4 border border-purple-900/50">
-                            <p className="text-purple-400 text-sm mb-1">Featured</p>
-                            <p className={artwork?.featured ? "text-emerald-400 font-medium" : "text-slate-300 font-medium"}>
-                                {artwork?.featured ? "Highlighted piece" : "Standard gallery entry"}
-                            </p>
-                        </div>
-                    </div>
                 </div>
-            </div>
+            </motion.div>
+
+            <nav aria-label="More artworks" className="mt-12 flex justify-between gap-6 border-t border-stone-800 pt-6 text-stone-300">
+                {previous
+                    ? <Link to={`/artwork/${previous.id}`} state={state} className="transition-colors hover:text-white">← {previous.title}</Link>
+                    : <span />}
+                {next && <Link to={`/artwork/${next.id}`} state={state} className="text-right transition-colors hover:text-white">{next.title} →</Link>}
+            </nav>
+
+            {/* Native dialog: Escape and keyboard focus work without extra code */}
+            <dialog
+                ref={zoomRef}
+                aria-label={artwork.title}
+                onClick={() => zoomRef.current.close()}
+                className="m-0 h-full max-h-none w-full max-w-none cursor-zoom-out bg-black/95 p-4 backdrop:bg-black"
+            >
+                <img src={artwork.imageUrl} alt={artwork.title} className="h-full w-full object-contain" />
+                <button className="absolute right-4 top-4 rounded-lg bg-stone-900 px-4 py-2 font-medium text-white hover:bg-stone-700">
+                    Close
+                </button>
+            </dialog>
         </div>
     )
 }
