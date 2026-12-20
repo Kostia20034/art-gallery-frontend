@@ -1,0 +1,116 @@
+import { afterEach, beforeEach, expect, test, vi } from "vitest"
+import { cleanup, render, screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { toast } from "react-hot-toast"
+import App from "./App"
+
+const art = { id: 1, title: "Chaos", description: "Collage", imageUrl: "a.jpg", category: "ABSTRACT", featured: false }
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status })
+const empty = (status) => new Response(null, { status })
+const token = (role, secondsLeft = 3600) =>
+    `x.${btoa(JSON.stringify({ role, exp: Math.floor(Date.now() / 1000) + secondsLeft }))}.x`
+
+// answer(method, path) returns the response for anything but the artwork list
+const open = (path, answer = () => empty(500)) => {
+    window.history.pushState({}, "", path)
+    vi.stubGlobal("fetch", vi.fn(async (url, options = {}) => {
+        const { pathname } = new URL(url)
+        const method = options.method || "GET"
+        if (method === "GET" && pathname === "/api/v1/artworks") return json({ content: [art], totalPages: 1 })
+        return answer(method, pathname)
+    }))
+    render(<App />)
+}
+
+beforeEach(() => {
+    localStorage.clear()
+    vi.spyOn(console, "error").mockImplementation(() => {})
+})
+afterEach(() => {
+    cleanup()
+    toast.remove()
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+})
+
+test("visitors see the gallery without logging in", async () => {
+    open("/")
+    expect(await screen.findByText("Chaos")).toBeTruthy()
+    expect(screen.getByRole("link", { name: "Login" })).toBeTruthy()
+    expect(screen.queryByRole("button", { name: "Logout" })).toBeNull()
+})
+
+test("visitors who open /admin are sent to login", async () => {
+    open("/admin")
+    expect(await screen.findByPlaceholderText("you@example.com")).toBeTruthy()
+    expect(window.location.pathname).toBe("/login")
+})
+
+test("an expired session counts as logged out", async () => {
+    localStorage.setItem("token", token("ROLE_ADMIN", -10))
+    open("/")
+    expect(await screen.findByRole("link", { name: "Login" })).toBeTruthy()
+})
+
+const signIn = async () => {
+    await userEvent.type(screen.getByPlaceholderText("you@example.com"), "a@example.com")
+    await userEvent.type(screen.getByPlaceholderText("••••••••"), "secret1")
+    await userEvent.click(screen.getByRole("button", { name: "Login" }))
+}
+
+test("a wrong password shows a clear message even when the reply is empty", async () => {
+    open("/login", () => empty(403))
+    await signIn()
+    expect(await screen.findByText("Invalid email or password")).toBeTruthy()
+})
+
+test("an admin lands on the dashboard after login", async () => {
+    open("/login", () => json({ token: token("ROLE_ADMIN") }))
+    await signIn()
+    expect(await screen.findByText("Admin Dashboard")).toBeTruthy()
+    expect(await screen.findByText("Welcome back")).toBeTruthy()
+})
+
+test("a missing artwork shows a not found page", async () => {
+    open("/artwork/99999", () => new Response("ArtWork not found", { status: 404 }))
+    expect(await screen.findByText("Artwork not found")).toBeTruthy()
+})
+
+test("a server failure is not reported as a missing artwork", async () => {
+    open("/artwork/1", () => empty(500))
+    expect(await screen.findByText("Could not load this artwork")).toBeTruthy()
+})
+
+test("an unknown address shows a not found page", async () => {
+    open("/nope")
+    expect(await screen.findByText("Page not found")).toBeTruthy()
+})
+
+test("a refused save shows the reason and keeps the form open", async () => {
+    localStorage.setItem("token", token("ROLE_ADMIN"))
+    open("/admin", () => json({ message: "Description too long" }, 400))
+    await userEvent.click(await screen.findByRole("button", { name: "Edit" }))
+    await userEvent.click(screen.getByRole("button", { name: "Save Changes" }))
+    expect(await screen.findByText("Description too long")).toBeTruthy()
+    expect(screen.queryByText(/successfully/)).toBeNull()
+    expect(screen.getByRole("button", { name: "Save Changes" })).toBeTruthy()
+})
+
+test("an empty description is stopped before it is sent", async () => {
+    localStorage.setItem("token", token("ROLE_ADMIN"))
+    open("/admin")
+    await userEvent.click(await screen.findByRole("button", { name: "Edit" }))
+    await userEvent.clear(screen.getByDisplayValue("Collage"))
+    await userEvent.click(screen.getByRole("button", { name: "Save Changes" }))
+    expect(await screen.findByText(/Please fill in Title/)).toBeTruthy()
+    expect(fetch.mock.calls.some(([, options]) => options?.method === "PUT")).toBe(false)
+})
+
+test("a refused delete is not reported as a success", async () => {
+    localStorage.setItem("token", token("ROLE_ADMIN"))
+    vi.stubGlobal("confirm", () => true)
+    open("/admin", () => empty(403))
+    await userEvent.click(await screen.findByRole("button", { name: "Delete" }))
+    await waitFor(() => expect(screen.getByText(/server refused the request/)).toBeTruthy())
+    expect(screen.queryByText(/successfully/)).toBeNull()
+})
