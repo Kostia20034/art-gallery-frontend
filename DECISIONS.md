@@ -11,3 +11,14 @@ served artworks publicly.
 Run them with `npm test`. The API is faked, so they never touch live data.
 
 **Why:** Vitest reuses the existing Vite setup, so it needs almost no config.
+
+## Near-black background with one pink accent
+The bright gradient is gone from every page.
+
+**Why:** it competed with the paintings. On a neutral background the art is the
+most colourful thing on screen.
+
+## The gallery filter and page number live in the address
+For example `/?category=STILL_LIFE&page=2`.
+
+**Why:** Back returns to the same view, and a filtered view can be shared.

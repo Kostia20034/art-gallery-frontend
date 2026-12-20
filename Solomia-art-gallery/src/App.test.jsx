@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event"
 import { toast } from "react-hot-toast"
 import App from "./App"
 
+const cat = { id: 2, title: "Rivers", description: "A cat", imageUrl: "b.jpg", category: "STILL_LIFE", featured: true }
 const art = { id: 1, title: "Chaos", description: "Collage", imageUrl: "a.jpg", category: "ABSTRACT", featured: false }
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status })
 const empty = (status) => new Response(null, { status })
@@ -14,9 +15,14 @@ const token = (role, secondsLeft = 3600) =>
 const open = (path, answer = () => empty(500)) => {
     window.history.pushState({}, "", path)
     vi.stubGlobal("fetch", vi.fn(async (url, options = {}) => {
-        const { pathname } = new URL(url)
+        const { pathname, searchParams } = new URL(url)
         const method = options.method || "GET"
-        if (method === "GET" && pathname === "/api/v1/artworks") return json({ content: [art], totalPages: 1 })
+        if (method === "GET" && pathname === "/api/v1/artworks") {
+            return searchParams.get("size") === "100"
+                ? json({ content: [art, cat], totalPages: 1 })
+                : json({ content: [art], totalPages: 1 })
+        }
+        if (pathname === "/api/v1/artworks/featured") return json([])
         return answer(method, pathname)
     }))
     render(<App />)
@@ -24,6 +30,11 @@ const open = (path, answer = () => empty(500)) => {
 
 beforeEach(() => {
     localStorage.clear()
+    window.scrollTo = () => {}
+    Element.prototype.scrollIntoView = vi.fn()
+    // jsdom has no dialog methods
+    HTMLDialogElement.prototype.showModal = function () { this.open = true }
+    HTMLDialogElement.prototype.close = function () { this.open = false }
     vi.spyOn(console, "error").mockImplementation(() => {})
 })
 afterEach(() => {
@@ -35,7 +46,7 @@ afterEach(() => {
 
 test("visitors see the gallery without logging in", async () => {
     open("/")
-    expect(await screen.findByText("Chaos")).toBeTruthy()
+    expect(await screen.findByRole("heading", { name: "Chaos" })).toBeTruthy()
     expect(screen.getByRole("link", { name: "Login" })).toBeTruthy()
     expect(screen.queryByRole("button", { name: "Logout" })).toBeNull()
 })
@@ -113,4 +124,52 @@ test("a refused delete is not reported as a success", async () => {
     await userEvent.click(await screen.findByRole("button", { name: "Delete" }))
     await waitFor(() => expect(screen.getByText(/server refused the request/)).toBeTruthy())
     expect(screen.queryByText(/successfully/)).toBeNull()
+})
+
+const artworkApi = (method, path) => {
+    if (path.endsWith("/category/STILL_LIFE")) return json({ content: [cat], totalPages: 1 })
+    if (path.includes("/category/")) return json({ content: [], totalPages: 0 })
+    return json(path.endsWith("/2") ? cat : art)
+}
+
+test("the category filter shows matching art and survives Back", async () => {
+    open("/", artworkApi)
+    await userEvent.click(screen.getByRole("button", { name: "Still Life" }))
+    await userEvent.click(await screen.findByRole("heading", { name: "Rivers" }))
+    await userEvent.click(await screen.findByRole("link", { name: /Back to Gallery/ }))
+    expect(window.location.search).toBe("?category=STILL_LIFE")
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
+    expect(await screen.findByRole("heading", { name: "Rivers" })).toBeTruthy()
+})
+
+test("an empty category offers a way back to everything", async () => {
+    open("/?category=ANIMALS", artworkApi)
+    await userEvent.click(await screen.findByRole("button", { name: "Show all artworks" }))
+    expect(await screen.findByRole("heading", { name: "Chaos" })).toBeTruthy()
+})
+
+test("a gallery that fails to load can be retried", async () => {
+    let calls = 0
+    open("/?category=STILL_LIFE", () => (++calls === 1 ? empty(500) : json({ content: [cat], totalPages: 1 })))
+    await userEvent.click(await screen.findByRole("button", { name: "Try again" }))
+    expect(await screen.findByRole("heading", { name: "Rivers" })).toBeTruthy()
+})
+
+test("only featured pieces are labelled as featured", async () => {
+    open("/artwork/1", artworkApi)
+    await screen.findByRole("heading", { name: "Chaos" })
+    expect(screen.queryByText("Featured artwork")).toBeNull()
+    await userEvent.click(await screen.findByRole("link", { name: "Rivers →" }))
+    expect(await screen.findByText("Featured artwork")).toBeTruthy()
+})
+
+test("arrow keys move between artworks, except while zoomed in", async () => {
+    open("/artwork/1", artworkApi)
+    await screen.findByRole("link", { name: "Rivers →" })
+    await userEvent.click(await screen.findByRole("button", { name: "View Chaos full size" }))
+    await userEvent.keyboard("{ArrowRight}")
+    expect(window.location.pathname).toBe("/artwork/1")
+    await userEvent.click(screen.getByRole("button", { name: "Close" }))
+    await userEvent.keyboard("{ArrowRight}")
+    expect(await screen.findByRole("heading", { name: "Rivers" })).toBeTruthy()
 })
