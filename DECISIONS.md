@@ -22,3 +22,9 @@ most colourful thing on screen.
 For example `/?category=STILL_LIFE&page=2`.
 
 **Why:** Back returns to the same view, and a filtered view can be shared.
+
+## Builds always use the live API
+`VITE_API_URL` only works with `npm run dev`.
+
+**Why:** the old `.env.production` pointed at a different backend. A wrong setting
+can no longer break the live site.

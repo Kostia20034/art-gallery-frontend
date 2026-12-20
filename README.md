@@ -1,102 +1,75 @@
-# Art Gallery — Frontend
+# Solomia's Gallery
 
-React frontend for the Art Gallery web application. Browse artworks, view details, submit contact messages, and manage the gallery through an admin dashboard.
+An online gallery for Solomia's paintings, drawings and collages. Visitors browse
+the collection and send messages; the admin manages the artworks.
 
-**Live site:** _add your Vercel URL here once deployed_
-**Backend API:** https://art-gallery-api-production-683f.up.railway.app
+**[Live site](https://solomia-art-gallery.vercel.app)** ·
+**[API docs](https://art-gallery-api-production-683f.up.railway.app/swagger-ui/index.html)** ·
+**[Backend code](https://github.com/Kostia20034/art-gallery-api)**
+
+![Gallery page with the featured artwork and the collection](docs/gallery.jpg)
+
+![Artwork page](docs/artwork.jpg)
 
 ## Features
 
-- 🖼️ Public gallery with paginated artwork browsing
-- 🔍 Individual artwork detail pages
-- 🔐 Authentication (login/register) for admin access
-- 🛠️ Admin dashboard to create, edit, and delete artworks
-- 📬 Contact form
-- 📱 Responsive design with Tailwind CSS
+- Public gallery with a featured artwork, category filters and pages
+- Artwork pages with full-size view and previous/next (links or arrow keys)
+- Contact form
+- Admin dashboard: add, edit and delete artworks, upload images, read messages
+- Works on phones and respects the "reduce motion" setting
 
-## Tech Stack
+## Built with
 
-- **React** (Vite)
-- React Router
-- Tailwind CSS
-- JWT-based auth (talks to the Spring Boot backend)
+React 19, Vite, React Router, Tailwind CSS and Framer Motion. Tests use Vitest and
+Testing Library. The backend is Spring Boot with PostgreSQL, and images are stored
+in AWS S3.
 
-## Getting Started
+## Run it
 
-### Prerequisites
-
-- Node.js 18+
-- npm
-
-### Setup
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/Kostia20034/art-gallery-frontend.git
-   cd art-gallery-frontend/product-frontend
-   ```
-
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Configure environment variables — create a `.env.local` file:
-   ```
-   VITE_API_URL=https://art-gallery-api-production-683f.up.railway.app
-   ```
-   (Omit this to fall back to the live backend URL configured in `src/config.js`.)
-
-4. Run the dev server:
-   ```bash
-   npm run dev
-   ```
-
-   The app will be available at `http://localhost:5173`.
-
-### Build for production
+You need Node.js 22.22+ or 24.15+.
 
 ```bash
+git clone https://github.com/Kostia20034/art-gallery-frontend.git
+cd art-gallery-frontend/Solomia-art-gallery
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. This uses the live API. To use a backend on your own
+computer, create `.env.local` with:
+
+```
+VITE_API_URL=http://localhost:8080
+```
+
+## Check it
+
+```bash
+npm test
+npm run lint
 npm run build
 ```
 
-Output is generated in the `dist/` folder.
-
-## Project Structure
-
-```
-product-frontend/
-├── src/
-│   ├── App.jsx              # Main app + routing
-│   ├── Auth.jsx              # Login / register page
-│   ├── Navbar.jsx            # Navigation bar
-│   ├── config.js             # API base URL config
-│   └── pages/
-│       ├── Gallery.jsx          # Public artwork gallery
-│       ├── ArtworkDetail.jsx    # Single artwork view
-│       ├── AdminDashboard.jsx   # Admin CRUD interface
-│       └── Contact.jsx          # Contact form
-```
+The tests use a fake API, so they never touch live data. GitHub runs all three on
+every push.
 
 ## Pages
 
-| Route | Description | Access |
+| Address | What it shows | Who can open it |
 |---|---|---|
-| `/` | Artwork gallery | Public |
-| `/artwork/:id` | Artwork detail view | Public |
-| `/contact` | Contact form | Public |
-| `/login` | Login / register | Public |
-| `/admin` | Admin dashboard (manage artworks) | Admin only |
+| `/` | Gallery, for example `/?category=PORTRAIT&page=2` | Everyone |
+| `/artwork/:id` | One artwork | Everyone |
+| `/contact` | Contact form | Visitors and users |
+| `/login` | Login and registration | Everyone |
+| `/admin` | Admin dashboard | Admin |
 
 ## Deployment
 
-Deployed on [Vercel](https://vercel.com), connected directly to this GitHub repository.
+Vercel deploys from this repository with `Solomia-art-gallery` as the root directory.
 
-- **Root directory:** `product-frontend`
-- **Framework preset:** Vite
-- **Build command:** `npm run build`
-- **Output directory:** `dist`
+Why things are built this way: see [DECISIONS.md](DECISIONS.md).
 
 ## License
 
-This project is for portfolio/educational purposes.
+This project is for portfolio and educational purposes.
