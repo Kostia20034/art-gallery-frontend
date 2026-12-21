@@ -60,8 +60,8 @@ every push.
 |---|---|---|
 | `/` | Gallery, for example `/?category=PORTRAIT` | Everyone |
 | `/artwork/:id` | One artwork | Everyone |
-| `/contact` | Contact form | Visitors and users |
-| `/login` | Login and registration | Everyone |
+| `/contact` | Contact form | Visitors |
+| `/login` | Admin login, not linked from the site | Everyone |
 | `/admin` | Admin dashboard | Admin |
 
 ## Deployment

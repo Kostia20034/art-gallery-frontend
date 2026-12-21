@@ -49,7 +49,7 @@ afterEach(() => {
 test("visitors see the gallery without logging in", async () => {
     open("/")
     expect(await screen.findByRole("heading", { name: "Chaos" })).toBeTruthy()
-    expect(screen.getByRole("link", { name: "Login" })).toBeTruthy()
+    expect(screen.queryByRole("link", { name: /log ?in/i })).toBeNull()
     expect(screen.queryByRole("button", { name: "Logout" })).toBeNull()
 })
 
@@ -62,14 +62,62 @@ test("visitors who open /admin are sent to login", async () => {
 test("an expired session counts as logged out", async () => {
     localStorage.setItem("token", token("ROLE_ADMIN", -10))
     open("/")
-    expect(await screen.findByRole("link", { name: "Login" })).toBeTruthy()
+    expect(await screen.findByRole("link", { name: "Contact" })).toBeTruthy()
+    expect(screen.queryByRole("link", { name: "Admin" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Logout" })).toBeNull()
 })
 
 const signIn = async () => {
     await userEvent.type(screen.getByPlaceholderText("you@example.com"), "a@example.com")
     await userEvent.type(screen.getByPlaceholderText("••••••••"), "secret1")
-    await userEvent.click(screen.getByRole("button", { name: "Login" }))
+    await userEvent.click(screen.getByRole("button", { name: "Log in" }))
 }
+
+test("the login page is for the admin only, with no sign-up", async () => {
+    open("/login")
+    expect(await screen.findByRole("heading", { name: "Admin login" })).toBeTruthy()
+    expect(screen.getByLabelText("Email")).toBeTruthy()
+    expect(screen.getByLabelText("Password")).toBeTruthy()
+    expect(screen.queryByText(/register|create account|don't have an account/i)).toBeNull()
+})
+
+test("a wrong password shows the server's message on the page", async () => {
+    open("/login", () => json({ message: "Invalid email or password" }, 401))
+    await signIn()
+    expect((await screen.findByRole("alert")).textContent).toBe("Invalid email or password")
+    // typing again clears it
+    await userEvent.type(screen.getByLabelText("Password"), "2")
+    expect(screen.queryByRole("alert")).toBeNull()
+})
+
+test("an empty login form is stopped before it is sent", async () => {
+    open("/login")
+    await userEvent.click(await screen.findByRole("button", { name: "Log in" }))
+    expect((await screen.findByRole("alert")).textContent).toBe("Enter your email and password.")
+    expect(fetch.mock.calls.some(([, options]) => options?.method === "POST")).toBe(false)
+})
+
+test("the login button shows it is working and cannot be pressed twice", async () => {
+    let reply
+    open("/login", () => new Promise(resolve => { reply = resolve }))
+    await signIn()
+    const button = await screen.findByRole("button", { name: /Signing in/ })
+    expect(button.disabled).toBe(true)
+    reply(json({ message: "Invalid email or password" }, 401))
+    expect(await screen.findByRole("alert")).toBeTruthy()
+    expect(screen.getByRole("button", { name: "Log in" }).disabled).toBe(false)
+})
+
+test("login explains when the server is down or unreachable", async () => {
+    open("/login", () => empty(502))
+    await signIn()
+    expect((await screen.findByRole("alert")).textContent).toMatch(/server had a problem/)
+
+    cleanup()
+    open("/login", () => { throw new TypeError("Failed to fetch") })
+    await signIn()
+    expect((await screen.findByRole("alert")).textContent).toMatch(/Cannot reach the server/)
+})
 
 test("a wrong password shows a clear message even when the reply is empty", async () => {
     open("/login", () => empty(403))

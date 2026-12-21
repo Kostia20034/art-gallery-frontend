@@ -36,3 +36,12 @@ Lazy pictures keep the first load small even though every piece is listed.
 
 **Why:** the old `.env.production` pointed at a different backend. A wrong setting
 can no longer break the live site.
+
+## No visitor accounts; the login page is for the admin
+The login page has no sign-up, and the navbar has no Login link. The admin opens
+`/login` directly. Login errors show on the page, under the fields, and the
+button says "Signing in…" while it waits.
+
+**Why:** visitors browse and write without an account, so the link and the
+sign-up only led to accounts that could do nothing. The API no longer accepts
+sign-ups either.

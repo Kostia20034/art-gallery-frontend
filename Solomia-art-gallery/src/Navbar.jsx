@@ -35,20 +35,14 @@ function Navbar({ isAdmin, isLoggedIn, onLogout }) {
                     </Link>
                 )}
 
-                {isLoggedIn ? (
+                {/* No login link: visitors need no account, and the admin goes to /login directly */}
+                {isLoggedIn && (
                     <button
                         onClick={onLogout}
                         className="bg-pink-600 hover:bg-pink-500 text-white px-4 py-2 rounded-lg transition-colors font-medium"
                     >
                         Logout
                     </button>
-                ) : (
-                    <Link
-                        to="/login"
-                        className="text-stone-300 hover:text-white transition-colors font-medium"
-                    >
-                        Login
-                    </Link>
                 )}
             </div>
         </nav>
