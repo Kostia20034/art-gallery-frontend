@@ -243,6 +243,21 @@ test("an old link with a page number still opens the filtered gallery", async ()
     await waitFor(() => expect(window.location.search).toBe("?category=STILL_LIFE"))
 })
 
+test("an artwork page names the piece in the browser tab", async () => {
+    open("/artwork/1", artworkApi)
+    await screen.findByRole("heading", { name: "Chaos" })
+    expect(document.title).toBe("Chaos · Solomia's Gallery")
+    await userEvent.click(screen.getByRole("link", { name: /Back to Gallery/ }))
+    await screen.findByRole("heading", { name: "Collection" })
+    expect(document.title).toBe("Solomia's Gallery")
+})
+
+test("a missing artwork says so in the browser tab", async () => {
+    open("/artwork/99999", () => new Response("ArtWork not found", { status: 404 }))
+    await screen.findByText("Artwork not found")
+    expect(document.title).toBe("Artwork not found · Solomia's Gallery")
+})
+
 const sendMessage = async () => {
     await userEvent.type(screen.getByPlaceholderText("Name"), "Mina")
     await userEvent.type(screen.getByPlaceholderText("you@example.com"), "mina@example.com")

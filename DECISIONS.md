@@ -45,3 +45,15 @@ button says "Signing in…" while it waits.
 **Why:** visitors browse and write without an account, so the link and the
 sign-up only led to accounts that could do nothing. The API no longer accepts
 sign-ups either.
+
+## Artwork links get their own preview from a Vercel function
+`/artwork/:id` goes through `api/artwork-preview.js`. It loads the artwork from
+the API and returns the normal `index.html` with that artwork's title,
+description and picture in the `og:` tags. If the API is slow (over 2.5 s) or
+down, or the artwork does not exist, the site-wide preview is sent unchanged.
+Answers are cached on Vercel's CDN for 5 minutes. The browser tab title is set
+in React.
+
+**Why:** link-preview crawlers do not run JavaScript, so tags set in React never
+reach them. One small function is the simplest fix that works on Vercel. Unlike
+a build-time snapshot, it never goes stale when an artwork is edited.

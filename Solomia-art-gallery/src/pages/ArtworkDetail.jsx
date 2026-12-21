@@ -5,6 +5,8 @@ import API_URL from "../config"
 import { categoryLabel } from "../categories"
 import NotFound from "./NotFound"
 
+const SITE_TITLE = "Solomia's Gallery"
+
 function ArtworkDetail() {
     const { id } = useParams()
     const navigate = useNavigate()
@@ -56,7 +58,16 @@ function ArtworkDetail() {
         return () => window.removeEventListener("keydown", onKeyDown)
     }, [previous, next, navigate, state])
 
-    if (result?.id !== id) return (
+    // The tab shows the piece, e.g. "Billy · Solomia's Gallery". Link previews
+    // get the same title from api/artwork-preview.js, since crawlers skip this code.
+    const loaded = result?.id === id
+    const pageTitle = !loaded || result.failed ? SITE_TITLE
+        : result.artwork ? `${result.artwork.title} · ${SITE_TITLE}`
+        : `Artwork not found · ${SITE_TITLE}`
+    useEffect(() => { document.title = pageTitle }, [pageTitle])
+    useEffect(() => () => { document.title = SITE_TITLE }, [])
+
+    if (!loaded) return (
         <div role="status" aria-label="Loading artwork" className="mx-auto grid max-w-6xl animate-pulse grid-cols-1 gap-10 pt-12 lg:grid-cols-2">
             <div className="h-[70vh] rounded-lg bg-stone-800" />
             <div className="h-10 w-1/2 rounded bg-stone-800" />

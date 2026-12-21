@@ -15,6 +15,7 @@ the collection and send messages; the admin manages the artworks.
 
 - Public gallery with a featured artwork, category filters and the whole collection on one page
 - Artwork pages with full-size view and previous/next (links or arrow keys)
+- Shared artwork links show that artwork's title and picture in the preview
 - Contact form
 - Admin dashboard: add, edit and delete artworks, upload images, read messages
 - Works on phones and respects the "reduce motion" setting
@@ -67,6 +68,8 @@ every push.
 ## Deployment
 
 Vercel deploys from this repository with `Solomia-art-gallery` as the root directory.
+`vercel.json` sends `/artwork/:id` to the function in `api/artwork-preview.js`, which
+fills in that artwork's link preview. `npm run dev` does not run it.
 
 Why things are built this way: see [DECISIONS.md](DECISIONS.md).
 
