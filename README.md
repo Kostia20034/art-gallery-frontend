@@ -1,6 +1,6 @@
-# Solomia's Gallery
+# Solomiia's Gallery
 
-An online gallery for Solomia's paintings, drawings and collages. Visitors browse
+An online gallery for Solomiia's paintings, drawings and collages. Visitors browse
 the collection and send messages; the admin manages the artworks.
 
 **[Live site](https://solomia-art-gallery.vercel.app)** ·
@@ -63,7 +63,7 @@ every push.
 |---|---|---|
 | `/` | Gallery, for example `/?category=PORTRAIT` | Everyone |
 | `/artwork/:id` | One artwork | Everyone |
-| `/about` | About Solomia; hidden from visitors until it has text | Everyone |
+| `/about` | About me; hidden from visitors until it has text | Everyone |
 | `/contact` | Contact form; `/contact?artwork=5` starts a message about that piece | Visitors |
 | `/login` | Admin login, not linked from the site | Everyone |
 | `/admin` | Admin dashboard | Admin |

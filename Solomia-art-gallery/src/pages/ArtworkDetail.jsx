@@ -5,7 +5,7 @@ import API_URL from "../config"
 import { categoryLabel } from "../categories"
 import NotFound from "./NotFound"
 
-const SITE_TITLE = "Solomia's Gallery"
+const SITE_TITLE = "Solomiia's Gallery"
 
 function ArtworkDetail({ isAdmin = false }) {
     const { id } = useParams()
@@ -58,7 +58,7 @@ function ArtworkDetail({ isAdmin = false }) {
         return () => window.removeEventListener("keydown", onKeyDown)
     }, [previous, next, navigate, state])
 
-    // The tab shows the piece, e.g. "Billy · Solomia's Gallery". Link previews
+    // The tab shows the piece, e.g. "Billy · Solomiia's Gallery". Link previews
     // get the same title from api/artwork-preview.js, since crawlers skip this code.
     const loaded = result?.id === id
     const pageTitle = !loaded || result.failed ? SITE_TITLE

@@ -27,7 +27,7 @@ function Contact() {
         setLoadedArtwork(found);
         const link = `${window.location.origin}/artwork/${found.id}`;
         // Never replace something the visitor already typed
-        setMessage((current) => current || `Hi Solomia, I'm interested in "${found.title}" (${link}).`);
+        setMessage((current) => current || `Hi Solomiia, I'm interested in "${found.title}" (${link}).`);
       })
       .catch((error) => console.error("Error loading the artwork", error));
     return () => { active = false; };

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom"
 import { aboutParagraphs } from "../api"
 import NotFound from "./NotFound"
 
-const SITE_TITLE = "Solomia's Gallery"
+const SITE_TITLE = "Solomiia's Gallery"
 
 // page is undefined while loading, null if it failed, else { text, photoUrl }
 function About({ page, isAdmin }) {
@@ -40,13 +40,13 @@ function About({ page, isAdmin }) {
                 {page.photoUrl && (
                     <img
                         src={page.photoUrl}
-                        alt="Solomia"
+                        alt="Solomiia"
                         className="aspect-[4/5] w-full max-w-sm rounded-lg object-cover"
                     />
                 )}
 
                 <div className="max-w-prose">
-                    <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl">About Solomia</h1>
+                    <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl">About me</h1>
 
                     <div className="mt-6 space-y-4 text-lg leading-relaxed text-stone-300">
                         {paragraphs.map((paragraph, index) => (

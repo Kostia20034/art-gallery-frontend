@@ -65,7 +65,7 @@ a build-time snapshot, it never goes stale when an artwork is edited.
 
 ## "Ask about this piece" passes the artwork in the address
 The button opens `/contact?artwork=5`. The form loads that piece, shows it above
-the fields and starts the message: `Hi Solomia, I'm interested in "Billy" (link).`
+the fields and starts the message: `Hi Solomiia, I'm interested in "Billy" (link).`
 It never replaces text the visitor already typed. The admin does not see the
 button, as the admin has no contact page.
 
@@ -79,6 +79,6 @@ The site loads the page once at start. Visitors get the About link and page only
 once it has text; until then `/about` is "Page not found". The admin always sees
 the link, and the page shows a note with "Edit the About page".
 
-**Why:** Solomia changes her bio herself, with no code change or redeploy. This
+**Why:** Solomiia changes her bio herself, with no code change or redeploy. This
 replaces the first version, which kept the text in `src/about.js`. A separate
 editor page keeps the already long dashboard file from growing further.

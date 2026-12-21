@@ -6,7 +6,7 @@ function Navbar({ isAdmin, isLoggedIn, onLogout, showAbout }) {
             
             {/* Logo */}
             <Link to="/" className="text-2xl font-bold text-white tracking-wide hover:text-pink-300 transition-colors">
-                🎨 Solomia's Gallery
+                🎨 Solomiia's Gallery
             </Link>
 
             {/* Links */}

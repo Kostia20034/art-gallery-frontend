@@ -9,7 +9,7 @@ import { join } from "node:path"
 
 // Same API as the site: builds always use the live one (see src/config.js)
 export const API_URL = "https://art-gallery-api-production-683f.up.railway.app"
-const SITE_NAME = "Solomia's Gallery"
+const SITE_NAME = "Solomiia's Gallery"
 const API_TIMEOUT_MS = 2500
 
 const escapeHtml = (text) => String(text)
@@ -31,7 +31,7 @@ const setMeta = (html, key, value) => html.replace(metaPattern(key), `$1${escape
 // Returns index.html with the artwork's preview, or null if a tag is missing
 export function renderPreview(html, artwork, pageUrl) {
     const title = `${artwork.title} · ${SITE_NAME}`
-    const description = shorten(artwork.description) || `An artwork by Solomia.`
+    const description = shorten(artwork.description) || `An artwork by Solomiia.`
     const image = new URL(artwork.imageUrl, pageUrl).href
 
     for (const key of ["og:title", "og:description", "og:image", "og:url", "description"]) {

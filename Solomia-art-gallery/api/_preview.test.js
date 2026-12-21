@@ -27,8 +27,8 @@ test("an artwork page gets that artwork's title, text and picture", async () => 
 
     expect(response.status).toBe(200)
     expect(response.headers.get("content-type")).toMatch(/text\/html/)
-    expect(html).toContain("<title>Billy · Solomia's Gallery</title>")
-    expect(meta(html, "og:title")).toBe("Billy · Solomia's Gallery")
+    expect(html).toContain("<title>Billy · Solomiia's Gallery</title>")
+    expect(meta(html, "og:title")).toBe("Billy · Solomiia's Gallery")
     expect(meta(html, "og:description")).toBe("A dog on a &quot;sunny&quot; day &lt;3")
     expect(meta(html, "og:image")).toBe("https://img.example.com/billy.jpg")
     expect(meta(html, "og:url")).toBe("https://gallery.example.com/artwork/5")

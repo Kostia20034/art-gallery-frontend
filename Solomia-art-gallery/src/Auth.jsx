@@ -75,7 +75,7 @@ function Auth({ onLogin }) {
                         <span className="text-white font-bold text-2xl">S</span>
                     </div>
                     <h1 id="login-title" className="text-2xl font-bold text-white">Admin login</h1>
-                    <p className="text-stone-400 text-sm mt-1">Sign in to manage Solomia's gallery</p>
+                    <p className="text-stone-400 text-sm mt-1">Sign in to manage Solomiia's gallery</p>
                 </div>
 
                 <div className="space-y-4">

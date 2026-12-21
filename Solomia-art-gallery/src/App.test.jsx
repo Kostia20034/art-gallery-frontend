@@ -246,16 +246,16 @@ test("an old link with a page number still opens the filtered gallery", async ()
 test("an artwork page names the piece in the browser tab", async () => {
     open("/artwork/1", artworkApi)
     await screen.findByRole("heading", { name: "Chaos" })
-    expect(document.title).toBe("Chaos · Solomia's Gallery")
+    expect(document.title).toBe("Chaos · Solomiia's Gallery")
     await userEvent.click(screen.getByRole("link", { name: /Back to Gallery/ }))
     await screen.findByRole("heading", { name: "Collection" })
-    expect(document.title).toBe("Solomia's Gallery")
+    expect(document.title).toBe("Solomiia's Gallery")
 })
 
 test("a missing artwork says so in the browser tab", async () => {
     open("/artwork/99999", () => new Response("ArtWork not found", { status: 404 }))
     await screen.findByText("Artwork not found")
-    expect(document.title).toBe("Artwork not found · Solomia's Gallery")
+    expect(document.title).toBe("Artwork not found · Solomiia's Gallery")
 })
 
 const sendMessage = async () => {
@@ -284,7 +284,7 @@ test("visitors can ask about a piece with the message already started", async ()
     await userEvent.click(await screen.findByRole("link", { name: "Ask about this piece" }))
     expect(window.location.pathname + window.location.search).toBe("/contact?artwork=1")
     await waitFor(() => expect(screen.getByPlaceholderText("Message").value)
-        .toBe(`Hi Solomia, I'm interested in "Chaos" (${window.location.origin}/artwork/1).`))
+        .toBe(`Hi Solomiia, I'm interested in "Chaos" (${window.location.origin}/artwork/1).`))
     expect(screen.getByText("Asking about")).toBeTruthy()
 })
 
@@ -342,12 +342,12 @@ test("visitors get no About page until it has text", async () => {
 test("the navbar links to the about page once it has text", async () => {
     open("/", aboutApi({ text: "I paint every day.\n\nI live by the sea.", photoUrl: "https://example.com/me.jpg" }))
     await userEvent.click(await screen.findByRole("link", { name: "About" }))
-    expect(await screen.findByRole("heading", { name: "About Solomia" })).toBeTruthy()
+    expect(await screen.findByRole("heading", { name: "About me" })).toBeTruthy()
     expect(screen.getByText("I live by the sea.")).toBeTruthy()
-    expect(screen.getByAltText("Solomia").getAttribute("src")).toBe("https://example.com/me.jpg")
+    expect(screen.getByAltText("Solomiia").getAttribute("src")).toBe("https://example.com/me.jpg")
     expect(screen.getByRole("link", { name: "Get in touch" })).toBeTruthy()
     expect(window.location.pathname).toBe("/about")
-    expect(document.title).toBe("About · Solomia's Gallery")
+    expect(document.title).toBe("About · Solomiia's Gallery")
 })
 
 test("only the admin can open the About editor", async () => {

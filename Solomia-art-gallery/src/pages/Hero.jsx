@@ -34,7 +34,7 @@ function Hero() {
         <section className="grid items-center gap-10 pb-16 md:grid-cols-2 md:gap-16 md:pb-24">
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
                 <h1 className="text-balance text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
-                    Paintings, drawings and collages by Solomia
+                    Paintings, drawings and collages by Solomiia
                 </h1>
                 <p className="mt-5 max-w-md text-lg leading-relaxed text-stone-400">
                     Have a look around, and get in touch about a commission or a piece you like.
