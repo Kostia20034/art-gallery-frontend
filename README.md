@@ -9,7 +9,7 @@ the collection and send messages; the admin manages the artworks.
 
 ![Gallery page with the featured artwork and the collection](docs/gallery.jpg)
 
-![Artwork page](docs/artwork.jpg)
+![Artwork page with the "Ask about this piece" button](docs/artwork.jpg)
 
 ## Features
 
