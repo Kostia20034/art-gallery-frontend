@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom"
 
-function Navbar({ isAdmin, isLoggedIn, onLogout }) {
+function Navbar({ isAdmin, isLoggedIn, onLogout, showAbout }) {
     return (
         <nav className="border-b border-stone-800 bg-stone-950 px-4 sm:px-6 py-4 flex flex-wrap justify-between items-center gap-x-6 gap-y-3">
             
@@ -17,6 +17,15 @@ function Navbar({ isAdmin, isLoggedIn, onLogout }) {
                 >
                     Gallery
                 </Link>
+
+                {showAbout && (
+                    <Link
+                        to="/about"
+                        className="text-stone-300 hover:text-white transition-colors font-medium"
+                    >
+                        About
+                    </Link>
+                )}
 
                 {isAdmin && (
                     <Link

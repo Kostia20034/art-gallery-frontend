@@ -8,6 +8,8 @@ import AdminDashboard from "./pages/AdminDashboard";
 import Auth from "./Auth";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
+import About from "./pages/About";
+import about, { aboutIsReady } from "./about";
 import Navbar from "./Navbar";
 
 // Returns the token's payload, or null if it is missing, broken or expired
@@ -27,6 +29,9 @@ const loadToken = () => {
     const saved = localStorage.getItem("token");
     return readToken(saved) ? saved : null;
 };
+
+// The About page goes live once it has text; "npm run dev" always shows it
+const showAbout = aboutIsReady(about) || import.meta.env.DEV;
 
 function App() {
     const [token, setToken] = useState(loadToken);
@@ -55,12 +60,15 @@ function App() {
                     toastOptions={{ style: { background: "#292524", color: "#fafaf9" } }}
                 />
 
-                <Navbar isAdmin={isAdmin} isLoggedIn={isLoggedIn} onLogout={handleLogout} />
+                <Navbar isAdmin={isAdmin} isLoggedIn={isLoggedIn} onLogout={handleLogout} showAbout={showAbout} />
                 
                 <main className="p-6 md:p-10">
                     <Routes>
                         <Route path="/" element={<Gallery />} />
                         <Route path="/artwork/:id" element={<ArtworkDetail isAdmin={isAdmin} />} />
+                        {showAbout && (
+                            <Route path="/about" element={<About content={about} isAdmin={isAdmin} />} />
+                        )}
                         <Route path="/contact" element={
                             !isAdmin ? <Contact /> : <Navigate to="/" />
                         } />

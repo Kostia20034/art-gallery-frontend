@@ -71,3 +71,12 @@ button, as the admin has no contact page.
 
 **Why:** the address works when the link is shared or opened in a new tab, and
 an unknown or deleted piece simply leaves a blank form.
+
+## The About page's words live in one file, and it stays hidden until filled
+Everything the About page says is in `src/about.js`: heading, photo, paragraphs
+and links. While it has no text, the live site has no `/about` page and no
+About link. `npm run dev` always shows it, with a "Draft" note.
+
+**Why:** Solomia's bio has to be in her own words, so the page could be built
+before the text exists without ever showing an empty page to visitors. Changing
+the text later means editing one file, not the page's code.

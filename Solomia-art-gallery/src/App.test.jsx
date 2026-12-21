@@ -318,3 +318,10 @@ test("the admin list loads again after a save", async () => {
     expect(await screen.findByText("Artwork updated successfully!")).toBeTruthy()
     await waitFor(() => expect(lists()).toBe(before + 1))
 })
+
+test("the navbar links to the about page", async () => {
+    open("/")
+    await userEvent.click(await screen.findByRole("link", { name: "About" }))
+    expect(await screen.findByRole("heading", { name: "About Solomia" })).toBeTruthy()
+    expect(window.location.pathname).toBe("/about")
+})
