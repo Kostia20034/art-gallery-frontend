@@ -13,10 +13,14 @@ Run them with `npm test`. The API is faked, so they never touch live data.
 **Why:** Vitest reuses the existing Vite setup, so it needs almost no config.
 
 ## Near-black background with one pink accent
-The bright gradient is gone from every page.
+The bright gradient is gone from every page. The look stays simple: stone greys
+for everything, and pink only for the one main button on a page ("Ask about this
+piece", "Send message", "Log in") and for hover highlights. New features follow
+the same rule instead of adding colours, cards or decoration.
 
 **Why:** it competed with the paintings. On a neutral background the art is the
-most colourful thing on screen.
+most colourful thing on screen, and the single pink button shows at a glance
+what to do next.
 
 ## The gallery filter lives in the address
 For example `/?category=STILL_LIFE`.
@@ -28,7 +32,8 @@ The gallery shows every artwork in one grid, from `GET /api/v1/artworks/all`.
 Old links with `?page=2` still open the gallery; the page number is dropped.
 Grid pictures load only when they come near the screen (`loading="lazy"`).
 
-**Why:** with about 18 works, pages hid most of the collection behind a click.
+**Why:** the collection is small (9 works now, under 20 planned), so pages hid
+most of it behind a click.
 Lazy pictures keep the first load small even though every piece is listed.
 
 ## Builds always use the live API

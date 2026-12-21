@@ -19,6 +19,7 @@ the collection and send messages; the admin manages the artworks.
 - Contact form, with an "Ask about this piece" button on every artwork page
 - Admin dashboard: add, edit and delete artworks, upload images, read messages
 - Works on phones and respects the "reduce motion" setting
+- A simple look: near-black background, greys, and one pink accent for the main button
 
 ## Built with
 
