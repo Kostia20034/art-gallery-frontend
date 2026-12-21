@@ -319,9 +319,98 @@ test("the admin list loads again after a save", async () => {
     await waitFor(() => expect(lists()).toBe(before + 1))
 })
 
-test("the navbar links to the about page", async () => {
-    open("/")
+// About page: answers GET /api/v1/about with the saved page, and keeps what
+// the admin saves or uploads, like the API does
+const aboutApi = (saved = { text: "", photoUrl: "" }) => (method, path) => {
+    if (path === "/api/v1/about" && method === "GET") return json(saved)
+    if (path === "/api/v1/about" && method === "PUT") {
+        const body = JSON.parse(fetch.mock.calls.at(-1)[1].body)
+        saved = { text: body.text.trim(), photoUrl: body.photoUrl }
+        return json(saved)
+    }
+    if (path === "/api/v1/images/upload") return json({ url: "https://example.com/me.jpg" })
+    return empty(500)
+}
+const aboutSaves = () => fetch.mock.calls.filter(([, options]) => options?.method === "PUT")
+
+test("visitors get no About page until it has text", async () => {
+    open("/about", aboutApi())
+    expect(await screen.findByRole("heading", { name: "Page not found" })).toBeTruthy()
+    expect(screen.queryByRole("link", { name: "About" })).toBeNull()
+})
+
+test("the navbar links to the about page once it has text", async () => {
+    open("/", aboutApi({ text: "I paint every day.\n\nI live by the sea.", photoUrl: "https://example.com/me.jpg" }))
     await userEvent.click(await screen.findByRole("link", { name: "About" }))
     expect(await screen.findByRole("heading", { name: "About Solomia" })).toBeTruthy()
+    expect(screen.getByText("I live by the sea.")).toBeTruthy()
+    expect(screen.getByAltText("Solomia").getAttribute("src")).toBe("https://example.com/me.jpg")
+    expect(screen.getByRole("link", { name: "Get in touch" })).toBeTruthy()
     expect(window.location.pathname).toBe("/about")
+    expect(document.title).toBe("About · Solomia's Gallery")
+})
+
+test("only the admin can open the About editor", async () => {
+    open("/admin/about", aboutApi())
+    expect(await screen.findByRole("heading", { name: "Admin login" })).toBeTruthy()
+    expect(window.location.pathname).toBe("/login")
+})
+
+test("the admin writes the About page, adds a photo and visitors' page shows it", async () => {
+    localStorage.setItem("token", token("ROLE_ADMIN"))
+    open("/admin", aboutApi())
+    await userEvent.click(await screen.findByRole("link", { name: "About page" }))
+
+    await userEvent.type(await screen.findByLabelText("Text"), "I paint every day.{Enter}{Enter}I live by the sea.")
+    const photo = new File(["x"], "me.jpg", { type: "image/jpeg" })
+    await userEvent.upload(screen.getByLabelText("Upload a photo"), photo)
+    expect(await screen.findByText("Photo uploaded. Press Save to show it on the page.")).toBeTruthy()
+
+    await userEvent.click(screen.getByRole("button", { name: "Save" }))
+    expect(await screen.findByText("About page saved.")).toBeTruthy()
+    expect(JSON.parse(aboutSaves()[0][1].body)).toEqual({
+        text: "I paint every day.\n\nI live by the sea.",
+        photoUrl: "https://example.com/me.jpg",
+    })
+    expect(screen.getByText("No unsaved changes.")).toBeTruthy()
+
+    await userEvent.click(screen.getByRole("link", { name: "View the page" }))
+    expect(await screen.findByText("I live by the sea.")).toBeTruthy()
+    expect(screen.getByRole("note").textContent).toBe("This is what visitors see.")
+})
+
+test("the admin sees an empty About page with a way to fill it in", async () => {
+    localStorage.setItem("token", token("ROLE_ADMIN"))
+    open("/about", aboutApi())
+    expect(await screen.findByText("This page has no text yet, so visitors cannot see it.")).toBeTruthy()
+    expect(screen.getByRole("link", { name: "Edit the About page" }).getAttribute("href")).toBe("/admin/about")
+})
+
+test("a refused About save explains why and keeps the text", async () => {
+    localStorage.setItem("token", token("ROLE_ADMIN"))
+    open("/admin/about", (method, path) =>
+        method === "PUT" ? json({ message: "Text must be 5000 characters or fewer" }, 400) : aboutApi()(method, path))
+    await userEvent.type(await screen.findByLabelText("Text"), "Hello")
+    await userEvent.click(screen.getByRole("button", { name: "Save" }))
+    expect((await screen.findByRole("alert")).textContent).toBe("Text must be 5000 characters or fewer")
+    expect(screen.getByLabelText("Text").value).toBe("Hello")
+})
+
+test("a photo that is not an image is refused before upload", async () => {
+    localStorage.setItem("token", token("ROLE_ADMIN"))
+    open("/admin/about", aboutApi())
+    const notAPicture = new File(["x"], "notes.pdf", { type: "application/pdf" })
+    await userEvent.upload(await screen.findByLabelText("Upload a photo"), notAPicture, { applyAccept: false })
+    expect((await screen.findByRole("alert")).textContent).toBe("Only image files are allowed.")
+    expect(fetch.mock.calls.some(([url]) => url.includes("/images/upload"))).toBe(false)
+})
+
+test("the admin can remove the About photo", async () => {
+    localStorage.setItem("token", token("ROLE_ADMIN"))
+    open("/admin/about", aboutApi({ text: "Hi", photoUrl: "https://example.com/me.jpg" }))
+    await userEvent.click(await screen.findByRole("button", { name: "Remove photo" }))
+    expect(screen.getByText("No photo")).toBeTruthy()
+    await userEvent.click(screen.getByRole("button", { name: "Save" }))
+    await screen.findByText("About page saved.")
+    expect(JSON.parse(aboutSaves()[0][1].body).photoUrl).toBe("")
 })

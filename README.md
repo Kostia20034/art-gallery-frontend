@@ -17,6 +17,7 @@ the collection and send messages; the admin manages the artworks.
 - Artwork pages with full-size view and previous/next (links or arrow keys)
 - Shared artwork links show that artwork's title and picture in the preview
 - Contact form, with an "Ask about this piece" button on every artwork page
+- About page that the admin writes and gives a photo from the dashboard
 - Admin dashboard: add, edit and delete artworks, upload images, read messages
 - Works on phones and respects the "reduce motion" setting
 - A simple look: near-black background, greys, and one pink accent for the main button
@@ -62,10 +63,11 @@ every push.
 |---|---|---|
 | `/` | Gallery, for example `/?category=PORTRAIT` | Everyone |
 | `/artwork/:id` | One artwork | Everyone |
-| `/about` | About Solomia, text in `src/about.js`; hidden until it has text | Everyone |
+| `/about` | About Solomia; hidden from visitors until it has text | Everyone |
 | `/contact` | Contact form; `/contact?artwork=5` starts a message about that piece | Visitors |
 | `/login` | Admin login, not linked from the site | Everyone |
 | `/admin` | Admin dashboard | Admin |
+| `/admin/about` | Edit the About page's text and photo | Admin |
 
 ## Deployment
 

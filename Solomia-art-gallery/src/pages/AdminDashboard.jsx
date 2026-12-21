@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { toast } from "react-hot-toast";
+import { Link } from "react-router-dom";
 import API_URL from "../config";
 import { readError } from "../api";
 import { CATEGORIES, categoryLabel } from "../categories";
@@ -286,10 +287,17 @@ function AdminDashboard({ token }) {
                     <h1 className="text-4xl font-bold tracking-tight text-white">
                         Admin Dashboard
                     </h1>
-                    <p className="text-sm text-stone-400 mt-1">Add, edit and remove artworks, and read contact messages</p>
+                    <p className="text-sm text-stone-400 mt-1">Add, edit and remove artworks, edit the About page, and read contact messages</p>
                 </div>
 
-                <div className="flex gap-3">
+                <div className="flex flex-wrap gap-3">
+                    <Link
+                        to="/admin/about"
+                        className="border border-stone-700 hover:border-stone-500 text-stone-200 hover:text-white font-medium py-2.5 px-5 rounded-lg transition-colors"
+                    >
+                        About page
+                    </Link>
+
                     <button
                         onClick={openMessages}
                         className="cursor-pointer border border-stone-700 hover:border-stone-500 text-stone-200 hover:text-white font-medium py-2.5 px-5 rounded-lg transition-colors"

@@ -72,11 +72,13 @@ button, as the admin has no contact page.
 **Why:** the address works when the link is shared or opened in a new tab, and
 an unknown or deleted piece simply leaves a blank form.
 
-## The About page's words live in one file, and it stays hidden until filled
-Everything the About page says is in `src/about.js`: heading, photo, paragraphs
-and links. While it has no text, the live site has no `/about` page and no
-About link. `npm run dev` always shows it, with a "Draft" note.
+## The admin edits the About page from the dashboard
+"About page" on the dashboard opens `/admin/about`: one text box (an empty line
+starts a new paragraph) and a photo upload, saved with `PUT /api/v1/about`.
+The site loads the page once at start. Visitors get the About link and page only
+once it has text; until then `/about` is "Page not found". The admin always sees
+the link, and the page shows a note with "Edit the About page".
 
-**Why:** Solomia's bio has to be in her own words, so the page could be built
-before the text exists without ever showing an empty page to visitors. Changing
-the text later means editing one file, not the page's code.
+**Why:** Solomia changes her bio herself, with no code change or redeploy. This
+replaces the first version, which kept the text in `src/about.js`. A separate
+editor page keeps the already long dashboard file from growing further.
