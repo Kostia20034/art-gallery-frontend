@@ -18,10 +18,18 @@ The bright gradient is gone from every page.
 **Why:** it competed with the paintings. On a neutral background the art is the
 most colourful thing on screen.
 
-## The gallery filter and page number live in the address
-For example `/?category=STILL_LIFE&page=2`.
+## The gallery filter lives in the address
+For example `/?category=STILL_LIFE`.
 
 **Why:** Back returns to the same view, and a filtered view can be shared.
+
+## The whole collection is on one page
+The gallery shows every artwork in one grid, from `GET /api/v1/artworks/all`.
+Old links with `?page=2` still open the gallery; the page number is dropped.
+Grid pictures load only when they come near the screen (`loading="lazy"`).
+
+**Why:** with about 18 works, pages hid most of the collection behind a click.
+Lazy pictures keep the first load small even though every piece is listed.
 
 ## Builds always use the live API
 `VITE_API_URL` only works with `npm run dev`.

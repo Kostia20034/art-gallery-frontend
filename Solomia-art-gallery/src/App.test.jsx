@@ -11,17 +11,19 @@ const empty = (status) => new Response(null, { status })
 const token = (role, secondsLeft = 3600) =>
     `x.${btoa(JSON.stringify({ role, exp: Math.floor(Date.now() / 1000) + secondsLeft }))}.x`
 
-// answer(method, path) returns the response for anything but the artwork list
-const open = (path, answer = () => empty(500)) => {
+// The whole collection, filtered like the API does
+const everyArtwork = (category) => json([art, cat].filter(item => !category || item.category === category))
+
+// answer(method, path) returns the response for anything but the artwork lists;
+// list(category) answers the gallery's request for every artwork
+const open = (path, answer = () => empty(500), list = everyArtwork) => {
     window.history.pushState({}, "", path)
     vi.stubGlobal("fetch", vi.fn(async (url, options = {}) => {
         const { pathname, searchParams } = new URL(url)
         const method = options.method || "GET"
-        if (method === "GET" && pathname === "/api/v1/artworks") {
-            return searchParams.get("size") === "100"
-                ? json({ content: [art, cat], totalPages: 1 })
-                : json({ content: [art], totalPages: 1 })
-        }
+        if (method === "GET" && pathname === "/api/v1/artworks/all") return list(searchParams.get("category"))
+        // The admin list still comes in pages
+        if (method === "GET" && pathname === "/api/v1/artworks") return json({ content: [art], totalPages: 1 })
         if (pathname === "/api/v1/artworks/featured") return json([])
         return answer(method, pathname)
     }))
@@ -126,11 +128,7 @@ test("a refused delete is not reported as a success", async () => {
     expect(screen.queryByText(/successfully/)).toBeNull()
 })
 
-const artworkApi = (method, path) => {
-    if (path.endsWith("/category/STILL_LIFE")) return json({ content: [cat], totalPages: 1 })
-    if (path.includes("/category/")) return json({ content: [], totalPages: 0 })
-    return json(path.endsWith("/2") ? cat : art)
-}
+const artworkApi = (method, path) => json(path.endsWith("/2") ? cat : art)
 
 test("the category filter shows matching art and survives Back", async () => {
     open("/", artworkApi)
@@ -150,7 +148,7 @@ test("an empty category offers a way back to everything", async () => {
 
 test("a gallery that fails to load can be retried", async () => {
     let calls = 0
-    open("/?category=STILL_LIFE", () => (++calls === 1 ? empty(500) : json({ content: [cat], totalPages: 1 })))
+    open("/?category=STILL_LIFE", undefined, (category) => (++calls === 1 ? empty(500) : everyArtwork(category)))
     await userEvent.click(await screen.findByRole("button", { name: "Try again" }))
     expect(await screen.findByRole("heading", { name: "Rivers" })).toBeTruthy()
 })
@@ -172,6 +170,29 @@ test("arrow keys move between artworks, except while zoomed in", async () => {
     await userEvent.click(screen.getByRole("button", { name: "Close" }))
     await userEvent.keyboard("{ArrowRight}")
     expect(await screen.findByRole("heading", { name: "Rivers" })).toBeTruthy()
+})
+
+test("the gallery shows every artwork at once, with no pages", async () => {
+    open("/")
+    expect(await screen.findByRole("heading", { name: "Chaos" })).toBeTruthy()
+    expect(screen.getByRole("heading", { name: "Rivers" })).toBeTruthy()
+    expect(screen.queryByRole("button", { name: /Next/ })).toBeNull()
+    expect(fetch.mock.calls.some(([url]) => url.includes("/artworks/all?") || url.includes("/category/"))).toBe(false)
+})
+
+test("gallery pictures load only when they come near the screen", async () => {
+    open("/")
+    await screen.findByRole("heading", { name: "Chaos" })
+    const pictures = document.querySelectorAll("#collection img")
+    expect(pictures.length).toBe(2)
+    pictures.forEach(picture => expect(picture.getAttribute("loading")).toBe("lazy"))
+})
+
+test("an old link with a page number still opens the filtered gallery", async () => {
+    open("/?category=STILL_LIFE&page=2")
+    expect(await screen.findByRole("heading", { name: "Rivers" })).toBeTruthy()
+    expect(screen.queryByRole("heading", { name: "Chaos" })).toBeNull()
+    await waitFor(() => expect(window.location.search).toBe("?category=STILL_LIFE"))
 })
 
 const sendMessage = async () => {

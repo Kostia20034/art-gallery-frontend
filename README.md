@@ -13,7 +13,7 @@ the collection and send messages; the admin manages the artworks.
 
 ## Features
 
-- Public gallery with a featured artwork, category filters and pages
+- Public gallery with a featured artwork, category filters and the whole collection on one page
 - Artwork pages with full-size view and previous/next (links or arrow keys)
 - Contact form
 - Admin dashboard: add, edit and delete artworks, upload images, read messages
@@ -58,7 +58,7 @@ every push.
 
 | Address | What it shows | Who can open it |
 |---|---|---|
-| `/` | Gallery, for example `/?category=PORTRAIT&page=2` | Everyone |
+| `/` | Gallery, for example `/?category=PORTRAIT` | Everyone |
 | `/artwork/:id` | One artwork | Everyone |
 | `/contact` | Contact form | Visitors and users |
 | `/login` | Login and registration | Everyone |

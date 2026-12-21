@@ -5,11 +5,11 @@ import API_URL from "../config"
 import { CATEGORIES, categoryLabel } from "../categories"
 import Hero from "./Hero"
 
-const PAGE_SIZE = 6
+const PLACEHOLDERS = 6 // grey boxes shown while the collection loads
 const FILTERS = [{ value: "", label: "All" }, ...CATEGORIES]
 
 function Gallery() {
-    // Filter and page live in the address, so Back and shared links keep them
+    // The filter lives in the address, so Back and shared links keep it
     const [searchParams, setSearchParams] = useSearchParams()
     const { search, state } = useLocation()
     const collectionRef = useRef(null)
@@ -18,11 +18,19 @@ function Gallery() {
 
     const requested = searchParams.get("category")
     const category = CATEGORIES.some(({ value }) => value === requested) ? requested : ""
-    const page = Math.max(1, Number.parseInt(searchParams.get("page"), 10) || 1)
-
-    const path = category ? `/category/${category}` : ""
-    const url = `${API_URL}/api/v1/artworks${path}?page=${page - 1}&size=${PAGE_SIZE}`
+    const url = `${API_URL}/api/v1/artworks/all${category ? `?category=${category}` : ""}`
     const key = `${url}#${attempt}`
+
+    // The gallery used to have pages. Old links with ?page=2 still work; the
+    // leftover number is just dropped from the address.
+    const hasOldPage = searchParams.has("page")
+    useEffect(() => {
+        if (!hasOldPage) return
+        setSearchParams(params => {
+            params.delete("page")
+            return params
+        }, { replace: true, preventScrollReset: true })
+    }, [hasOldPage, setSearchParams])
 
     useEffect(() => {
         let active = true // ignore a slow answer once another filter is picked
@@ -31,7 +39,7 @@ function Gallery() {
                 const response = await fetch(url)
                 if (!response.ok) throw new Error(`Request failed (${response.status})`)
                 const data = await response.json()
-                if (active) setResult({ key, artworks: data.content || [], totalPages: data.totalPages || 0 })
+                if (active) setResult({ key, artworks: Array.isArray(data) ? data : [] })
             } catch (error) {
                 console.error("Error loading artworks", error)
                 if (active) setResult({ key, failed: true })
@@ -50,14 +58,11 @@ function Gallery() {
 
     const loading = result?.key !== key
 
-    const show = (nextCategory, nextPage = 1) => {
-        const params = {}
-        if (nextCategory) params.category = nextCategory
-        if (nextPage > 1) params.page = String(nextPage)
-        setSearchParams(params, { preventScrollReset: true })
+    const show = (nextCategory) => {
+        setSearchParams(nextCategory ? { category: nextCategory } : {}, { preventScrollReset: true })
     }
 
-    const pagerClass = "rounded-lg border border-stone-700 px-5 py-2 text-stone-200 transition-colors hover:border-stone-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+    const buttonClass = "rounded-lg border border-stone-700 px-5 py-2 text-stone-200 transition-colors hover:border-stone-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
 
     return (
         <div className="mx-auto max-w-6xl">
@@ -84,7 +89,7 @@ function Gallery() {
 
                 {loading ? (
                     <div role="status" aria-label="Loading the collection" className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-                        {Array.from({ length: PAGE_SIZE }, (_, index) => (
+                        {Array.from({ length: PLACEHOLDERS }, (_, index) => (
                             <div key={index} className="animate-pulse">
                                 <div className="aspect-[4/5] rounded-lg bg-stone-800" />
                                 <div className="mt-4 h-5 w-1/2 rounded bg-stone-800" />
@@ -95,7 +100,7 @@ function Gallery() {
                 ) : result.failed ? (
                     <div className="rounded-lg border border-stone-800 bg-stone-900 p-10 text-center">
                         <p className="text-lg font-semibold text-white">The collection could not be loaded.</p>
-                        <button onClick={() => setAttempt(attempt + 1)} className={`mt-5 ${pagerClass}`}>
+                        <button onClick={() => setAttempt(attempt + 1)} className={`mt-5 ${buttonClass}`}>
                             Try again
                         </button>
                     </div>
@@ -104,8 +109,8 @@ function Gallery() {
                         <p className="text-lg font-semibold text-white">
                             {category ? `No ${categoryLabel(category)} pieces here yet.` : "No artworks here yet."}
                         </p>
-                        {(category || page > 1) && (
-                            <button onClick={() => show("")} className={`mt-5 ${pagerClass}`}>
+                        {category && (
+                            <button onClick={() => show("")} className={`mt-5 ${buttonClass}`}>
                                 Show all artworks
                             </button>
                         )}
@@ -117,13 +122,15 @@ function Gallery() {
                                 key={artwork.id}
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.4, delay: index * 0.06 }}
+                                transition={{ duration: 0.4, delay: Math.min(index, 8) * 0.06 }}
                             >
                                 <Link to={`/artwork/${artwork.id}`} state={{ from: `/${search}` }} className="group block">
                                     <div className="aspect-[4/5] overflow-hidden rounded-lg bg-stone-900">
                                         <img
                                             src={artwork.imageUrl}
                                             alt=""
+                                            loading="lazy"
+                                            decoding="async"
                                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                                         />
                                     </div>
@@ -135,18 +142,6 @@ function Gallery() {
                             </motion.li>
                         ))}
                     </ul>
-                )}
-
-                {!loading && result.totalPages > 1 && page <= result.totalPages && (
-                    <div className="mt-12 flex items-center justify-center gap-6">
-                        <button disabled={page === 1} onClick={() => show(category, page - 1)} className={pagerClass}>
-                            ← Previous
-                        </button>
-                        <span className="font-medium text-stone-400">{page} / {result.totalPages}</span>
-                        <button disabled={page === result.totalPages} onClick={() => show(category, page + 1)} className={pagerClass}>
-                            Next →
-                        </button>
-                    </div>
                 )}
             </section>
         </div>

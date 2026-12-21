@@ -31,13 +31,13 @@ function ArtworkDetail() {
         return () => { active = false }
     }, [id])
 
-    // Used only for previous/next. Covers the newest 100 pieces; without it the
-    // page still works, just without those links.
+    // Used only for previous/next, in the same order as the gallery. Without it
+    // the page still works, just without those links.
     useEffect(() => {
         let active = true
-        fetch(`${API_URL}/api/v1/artworks?page=0&size=100`)
-            .then(response => (response.ok ? response.json() : { content: [] }))
-            .then(data => active && setCollection(data.content || []))
+        fetch(`${API_URL}/api/v1/artworks/all`)
+            .then(response => (response.ok ? response.json() : []))
+            .then(data => active && setCollection(Array.isArray(data) ? data : []))
             .catch(error => console.error("Error loading the collection", error))
         return () => { active = false }
     }, [])
