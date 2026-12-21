@@ -16,7 +16,7 @@ the collection and send messages; the admin manages the artworks.
 - Public gallery with a featured artwork, category filters and the whole collection on one page
 - Artwork pages with full-size view and previous/next (links or arrow keys)
 - Shared artwork links show that artwork's title and picture in the preview
-- Contact form
+- Contact form, with an "Ask about this piece" button on every artwork page
 - Admin dashboard: add, edit and delete artworks, upload images, read messages
 - Works on phones and respects the "reduce motion" setting
 
@@ -61,7 +61,7 @@ every push.
 |---|---|---|
 | `/` | Gallery, for example `/?category=PORTRAIT` | Everyone |
 | `/artwork/:id` | One artwork | Everyone |
-| `/contact` | Contact form | Visitors |
+| `/contact` | Contact form; `/contact?artwork=5` starts a message about that piece | Visitors |
 | `/login` | Admin login, not linked from the site | Everyone |
 | `/admin` | Admin dashboard | Admin |
 

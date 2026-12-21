@@ -60,7 +60,7 @@ function App() {
                 <main className="p-6 md:p-10">
                     <Routes>
                         <Route path="/" element={<Gallery />} />
-                        <Route path="/artwork/:id" element={<ArtworkDetail />} />
+                        <Route path="/artwork/:id" element={<ArtworkDetail isAdmin={isAdmin} />} />
                         <Route path="/contact" element={
                             !isAdmin ? <Contact /> : <Navigate to="/" />
                         } />

@@ -57,3 +57,12 @@ in React.
 **Why:** link-preview crawlers do not run JavaScript, so tags set in React never
 reach them. One small function is the simplest fix that works on Vercel. Unlike
 a build-time snapshot, it never goes stale when an artwork is edited.
+
+## "Ask about this piece" passes the artwork in the address
+The button opens `/contact?artwork=5`. The form loads that piece, shows it above
+the fields and starts the message: `Hi Solomia, I'm interested in "Billy" (link).`
+It never replaces text the visitor already typed. The admin does not see the
+button, as the admin has no contact page.
+
+**Why:** the address works when the link is shared or opened in a new tab, and
+an unknown or deleted piece simply leaves a blank form.

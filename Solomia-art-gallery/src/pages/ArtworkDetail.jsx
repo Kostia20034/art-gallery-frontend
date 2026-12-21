@@ -7,7 +7,7 @@ import NotFound from "./NotFound"
 
 const SITE_TITLE = "Solomia's Gallery"
 
-function ArtworkDetail() {
+function ArtworkDetail({ isAdmin = false }) {
     const { id } = useParams()
     const navigate = useNavigate()
     const { state } = useLocation()
@@ -124,6 +124,15 @@ function ArtworkDetail() {
                     <p className="mt-6 max-w-prose whitespace-pre-line text-lg leading-relaxed text-stone-300">
                         {artwork.description || "No description available for this piece yet."}
                     </p>
+                    {/* The admin has no contact page, so no button either */}
+                    {!isAdmin && (
+                        <Link
+                            to={`/contact?artwork=${artwork.id}`}
+                            className="mt-8 inline-block rounded-lg bg-pink-600 px-6 py-2.5 font-medium text-white transition-colors hover:bg-pink-500"
+                        >
+                            Ask about this piece
+                        </Link>
+                    )}
                 </div>
             </motion.div>
 

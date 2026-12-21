@@ -279,6 +279,35 @@ test("the contact form explains a refusal and keeps the text", async () => {
     expect(screen.getByPlaceholderText("Message").value).toBe("Hello")
 })
 
+test("visitors can ask about a piece with the message already started", async () => {
+    open("/artwork/1", artworkApi)
+    await userEvent.click(await screen.findByRole("link", { name: "Ask about this piece" }))
+    expect(window.location.pathname + window.location.search).toBe("/contact?artwork=1")
+    await waitFor(() => expect(screen.getByPlaceholderText("Message").value)
+        .toBe(`Hi Solomia, I'm interested in "Chaos" (${window.location.origin}/artwork/1).`))
+    expect(screen.getByText("Asking about")).toBeTruthy()
+})
+
+test("a shared contact link starts the message about that piece", async () => {
+    open("/contact?artwork=2", artworkApi)
+    await waitFor(() => expect(screen.getByPlaceholderText("Message").value).toContain('"Rivers"'))
+})
+
+test("a contact link to a missing piece leaves the message empty", async () => {
+    open("/contact?artwork=99999", () => new Response("ArtWork not found", { status: 404 }))
+    await screen.findByRole("heading", { name: "Contact the gallery" })
+    await waitFor(() => expect(fetch.mock.calls.some(([url]) => url.endsWith("/artworks/99999"))).toBe(true))
+    expect(screen.getByPlaceholderText("Message").value).toBe("")
+    expect(screen.queryByText("Asking about")).toBeNull()
+})
+
+test("the admin does not get the ask button", async () => {
+    localStorage.setItem("token", token("ROLE_ADMIN"))
+    open("/artwork/1", artworkApi)
+    await screen.findByRole("heading", { name: "Chaos" })
+    expect(screen.queryByRole("link", { name: "Ask about this piece" })).toBeNull()
+})
+
 test("the admin list loads again after a save", async () => {
     localStorage.setItem("token", token("ROLE_ADMIN"))
     open("/admin", () => json(art))
