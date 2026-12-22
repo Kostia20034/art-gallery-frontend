@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import API_URL from "../config";
 import { readError } from "../api";
+import { categoryLabel } from "../categories";
+import WallLabel from "../WallLabel";
 
 function Contact() {
   const [name, setName] = useState("");
@@ -27,7 +29,7 @@ function Contact() {
         setLoadedArtwork(found);
         const link = `${window.location.origin}/artwork/${found.id}`;
         // Never replace something the visitor already typed
-        setMessage((current) => current || `Hi Solomiia, I'm interested in "${found.title}" (${link}).`);
+        setMessage((current) => current || `Hi Solomiia, I'm interested in "${found.title.trim()}" (${link}).`);
       })
       .catch((error) => console.error("Error loading the artwork", error));
     return () => { active = false; };
@@ -71,67 +73,76 @@ function Contact() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-[70vh] px-4 py-10 bg-transparent">
-      <form onSubmit={handleSubmit} className="w-full max-w-xl rounded-lg border border-stone-800 bg-stone-900 p-8">
+    <div className="flex items-center justify-center min-h-[70vh] py-4">
+      <form onSubmit={handleSubmit} className="w-full max-w-xl rounded-xl border border-stone-800 bg-stone-900 p-6 sm:p-8">
         <div className="mb-6">
-          <h1 className="text-3xl font-bold text-white">Contact the gallery</h1>
-          <p className="mt-2 text-sm text-stone-400">Send a message for commissions, questions, or just to say hello.</p>
+          <h1 className="text-3xl font-medium text-white">Contact the gallery</h1>
+          <p className="mt-2 text-sm text-stone-400">Send a message for commissions, questions, or just to say hello</p>
         </div>
 
         {artwork && (
           <Link
             to={`/artwork/${artwork.id}`}
-            className="mb-6 flex items-center gap-4 rounded-lg border border-stone-800 bg-stone-950 p-3 transition-colors hover:border-stone-600"
+            className="group mb-6 flex items-center gap-4 rounded-lg border border-stone-800 bg-stone-950 p-3 transition-colors hover:border-stone-600"
           >
-            <img src={artwork.imageUrl} alt="" className="h-16 w-16 shrink-0 rounded object-cover" />
+            <img src={artwork.imageUrl} alt="" className="h-20 w-16 shrink-0 rounded object-cover" />
             <span>
-              <span className="block text-xs uppercase tracking-wide text-stone-500">Asking about</span>
-              <span className="block font-semibold text-white">{artwork.title}</span>
+              <span className="block text-sm text-stone-400">Asking about</span>
+              <WallLabel title={artwork.title} detail={categoryLabel(artwork.category)} className="mt-1" />
             </span>
           </Link>
         )}
 
         <div className="space-y-4">
+          <div>
+            <label htmlFor="contact-name" className="mb-2 block text-sm font-medium text-stone-300">Name</label>
           <input
+            id="contact-name"
             type="text"
-            placeholder="Name"
-            aria-label="Name"
+            autoComplete="name"
             minLength={2}
             maxLength={100}
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
-            className="w-full px-4 py-2.5 border border-stone-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 text-sm text-stone-100 placeholder:text-stone-400 bg-stone-950"
+            className="field"
           />
+          </div>
 
+          <div>
+            <label htmlFor="contact-email" className="mb-2 block text-sm font-medium text-stone-300">Email</label>
           <input
+            id="contact-email"
             type="email"
+            autoComplete="email"
             placeholder="you@example.com"
-            aria-label="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="w-full px-4 py-2.5 border border-stone-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 text-sm text-stone-100 placeholder:text-stone-400 bg-stone-950"
+            className="field"
           />
+          </div>
 
+          <div>
+            <label htmlFor="contact-message" className="mb-2 block text-sm font-medium text-stone-300">Message</label>
           <textarea
-            placeholder="Message"
-            aria-label="Message"
+            id="contact-message"
             maxLength={1000}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             rows="5"
             required
-            className="w-full px-4 py-2.5 border border-stone-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 text-sm text-stone-100 placeholder:text-stone-400 bg-stone-950 resize-none"
+            className="field resize-none"
           />
+          </div>
         </div>
 
         <button
           type="submit"
           disabled={sending}
-          className="mt-6 w-full rounded-lg bg-pink-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-pink-500 disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn-primary mt-6 w-full"
         >
-          {sending ? "Sending..." : "Send message"}
+          {sending ? "Sending…" : "Send message"}
         </button>
 
         {status && (

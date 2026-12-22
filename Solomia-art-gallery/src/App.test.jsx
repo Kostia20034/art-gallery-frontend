@@ -259,9 +259,9 @@ test("a missing artwork says so in the browser tab", async () => {
 })
 
 const sendMessage = async () => {
-    await userEvent.type(screen.getByPlaceholderText("Name"), "Mina")
+    await userEvent.type(screen.getByLabelText("Name"), "Mina")
     await userEvent.type(screen.getByPlaceholderText("you@example.com"), "mina@example.com")
-    await userEvent.type(screen.getByPlaceholderText("Message"), "Hello")
+    await userEvent.type(screen.getByLabelText("Message"), "Hello")
     await userEvent.click(screen.getByRole("button", { name: "Send message" }))
 }
 
@@ -269,35 +269,40 @@ test("the contact form confirms a sent message and clears itself", async () => {
     open("/contact", () => json({}, 201))
     await sendMessage()
     expect(await screen.findByText("Your message has been sent.")).toBeTruthy()
-    expect(screen.getByPlaceholderText("Message").value).toBe("")
+    expect(screen.getByLabelText("Message").value).toBe("")
 })
 
 test("the contact form explains a refusal and keeps the text", async () => {
     open("/contact", () => json({ message: "Invalid email format" }, 400))
     await sendMessage()
     expect(await screen.findByText("Invalid email format")).toBeTruthy()
-    expect(screen.getByPlaceholderText("Message").value).toBe("Hello")
+    expect(screen.getByLabelText("Message").value).toBe("Hello")
 })
 
 test("visitors can ask about a piece with the message already started", async () => {
     open("/artwork/1", artworkApi)
     await userEvent.click(await screen.findByRole("link", { name: "Ask about this piece" }))
     expect(window.location.pathname + window.location.search).toBe("/contact?artwork=1")
-    await waitFor(() => expect(screen.getByPlaceholderText("Message").value)
+    await waitFor(() => expect(screen.getByLabelText("Message").value)
         .toBe(`Hi Solomiia, I'm interested in "Chaos" (${window.location.origin}/artwork/1).`))
     expect(screen.getByText("Asking about")).toBeTruthy()
 })
 
 test("a shared contact link starts the message about that piece", async () => {
     open("/contact?artwork=2", artworkApi)
-    await waitFor(() => expect(screen.getByPlaceholderText("Message").value).toContain('"Rivers"'))
+    await waitFor(() => expect(screen.getByLabelText("Message").value).toContain('"Rivers"'))
+})
+
+test("a stray space in a saved title stays out of the message", async () => {
+    open("/contact?artwork=5", () => json({ ...art, id: 5, title: "Billie " }))
+    await waitFor(() => expect(screen.getByLabelText("Message").value).toContain('"Billie" ('))
 })
 
 test("a contact link to a missing piece leaves the message empty", async () => {
     open("/contact?artwork=99999", () => new Response("ArtWork not found", { status: 404 }))
     await screen.findByRole("heading", { name: "Contact the gallery" })
     await waitFor(() => expect(fetch.mock.calls.some(([url]) => url.endsWith("/artworks/99999"))).toBe(true))
-    expect(screen.getByPlaceholderText("Message").value).toBe("")
+    expect(screen.getByLabelText("Message").value).toBe("")
     expect(screen.queryByText("Asking about")).toBeNull()
 })
 
