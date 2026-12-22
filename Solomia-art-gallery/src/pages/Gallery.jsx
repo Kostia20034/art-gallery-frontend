@@ -3,6 +3,7 @@ import { Link, useLocation, useSearchParams } from "react-router-dom"
 import { motion } from "framer-motion"
 import API_URL from "../config"
 import { CATEGORIES, categoryLabel } from "../categories"
+import WallLabel from "../WallLabel"
 import Hero from "./Hero"
 
 const PLACEHOLDERS = 6 // grey boxes shown while the collection loads
@@ -62,16 +63,14 @@ function Gallery() {
         setSearchParams(nextCategory ? { category: nextCategory } : {}, { preventScrollReset: true })
     }
 
-    const buttonClass = "rounded-lg border border-stone-700 px-5 py-2 text-stone-200 transition-colors hover:border-stone-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
-
     return (
         <div className="mx-auto max-w-6xl">
             <Hero />
 
             <section ref={collectionRef} id="collection" className="min-h-screen scroll-mt-6">
-                <h2 className="text-3xl font-bold tracking-tight text-white">Collection</h2>
+                <h2 className="text-3xl font-medium tracking-tight text-white">Collection</h2>
 
-                <div role="group" aria-label="Filter by category" className="mb-8 mt-5 flex flex-wrap gap-2">
+                <div role="group" aria-label="Filter by category" className="mb-8 mt-4 flex flex-wrap gap-2">
                     {FILTERS.map(({ value, label }) => (
                         <button
                             key={label}
@@ -98,19 +97,19 @@ function Gallery() {
                         ))}
                     </div>
                 ) : result.failed ? (
-                    <div className="rounded-lg border border-stone-800 bg-stone-900 p-10 text-center">
-                        <p className="text-lg font-semibold text-white">The collection could not be loaded.</p>
-                        <button onClick={() => setAttempt(attempt + 1)} className={`mt-5 ${buttonClass}`}>
+                    <div className="rounded-xl border border-stone-800 bg-stone-900 p-10 text-center">
+                        <p className="text-lg font-medium text-white">The collection could not be loaded</p>
+                        <button onClick={() => setAttempt(attempt + 1)} className="btn-secondary mt-6">
                             Try again
                         </button>
                     </div>
                 ) : result.artworks.length === 0 ? (
-                    <div className="rounded-lg border border-stone-800 bg-stone-900 p-10 text-center">
-                        <p className="text-lg font-semibold text-white">
-                            {category ? `No ${categoryLabel(category)} pieces here yet.` : "No artworks here yet."}
+                    <div className="rounded-xl border border-stone-800 bg-stone-900 p-10 text-center">
+                        <p className="text-lg font-medium text-white">
+                            {category ? `No ${categoryLabel(category)} pieces here yet` : "No artworks here yet"}
                         </p>
                         {category && (
-                            <button onClick={() => show("")} className={`mt-5 ${buttonClass}`}>
+                            <button onClick={() => show("")} className="btn-secondary mt-6">
                                 Show all artworks
                             </button>
                         )}
@@ -120,24 +119,22 @@ function Gallery() {
                         {result.artworks.map((artwork, index) => (
                             <motion.li
                                 key={artwork.id}
-                                initial={{ opacity: 0, y: 20 }}
+                                initial={{ opacity: 0, y: 12 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.4, delay: Math.min(index, 8) * 0.06 }}
+                                transition={{ duration: 0.4, ease: "easeOut", delay: Math.min(index, 5) * 0.06 }}
                             >
                                 <Link to={`/artwork/${artwork.id}`} state={{ from: `/${search}` }} className="group block">
-                                    <div className="aspect-[4/5] overflow-hidden rounded-lg bg-stone-900">
+                                    {/* The whole picture, never cropped, standing on the same line as its neighbours */}
+                                    <div className="flex aspect-[4/5] items-end">
                                         <img
                                             src={artwork.imageUrl}
                                             alt=""
                                             loading="lazy"
                                             decoding="async"
-                                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                            className="max-h-full max-w-full rounded-lg"
                                         />
                                     </div>
-                                    <h3 className="mt-4 text-lg font-semibold text-white transition-colors group-hover:text-pink-300">
-                                        {artwork.title}
-                                    </h3>
-                                    <p className="text-sm text-stone-400">{categoryLabel(artwork.category)}</p>
+                                    <WallLabel as="h3" title={artwork.title} detail={categoryLabel(artwork.category)} />
                                 </Link>
                             </motion.li>
                         ))}

@@ -31,6 +31,15 @@ Buttons and fields come from `.btn-primary`, `.btn-secondary` and `.field` in
 **Why:** bold type, capitals and emoji competed with the art, and buttons had
 several sizes. One shared set keeps new pages the same.
 
+## Pictures in the collection are shown whole, with a wall label
+Every picture fits inside the same 4:5 space without cropping and stands on the
+same line as its neighbours, so a wide piece leaves space above it. The title and
+a quiet line under it (`src/WallLabel.jsx`) look the same in the hero, the
+collection and the contact form. The hero picture may still be cropped slightly.
+
+**Why:** cropping hid almost half of the wide drawing "Tied Cloth", and people
+came to see the whole work.
+
 ## The gallery filter lives in the address
 For example `/?category=STILL_LIFE`.
 
