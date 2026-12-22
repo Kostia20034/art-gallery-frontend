@@ -3,7 +3,7 @@
 An online gallery for Solomiia's paintings, drawings and collages. Visitors browse
 the collection and send messages; the admin manages the artworks.
 
-**[Live site](https://solomia-art-gallery.vercel.app)** ·
+**[Live site](https://www.solomiia-art.me)** ·
 **[API docs](https://art-gallery-api-production-683f.up.railway.app/swagger-ui/index.html)** ·
 **[Backend code](https://github.com/Kostia20034/art-gallery-api)**
 

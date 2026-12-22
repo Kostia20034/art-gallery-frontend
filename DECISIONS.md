@@ -100,3 +100,12 @@ the link, and the page shows a note with "Edit the About page".
 **Why:** Solomiia changes her bio herself, with no code change or redeploy. This
 replaces the first version, which kept the text in `src/about.js`. A separate
 editor page keeps the already long dashboard file from growing further.
+
+## The site lives at www.solomiia-art.me
+`solomiia-art.me` redirects there, so links and share previews use the `www`
+address. The old `solomia-art-gallery.vercel.app` stays in Vercel. The code folder
+keeps its old name, `Solomia-art-gallery`.
+
+**Why:** the artist spells her name Solomiia, and links with the old address
+were already shared. Visitors never see the folder name, and renaming it would
+also need a change to Vercel's Root Directory setting.
