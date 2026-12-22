@@ -68,13 +68,11 @@ function AboutForm({ page, token, onSaved }) {
         }
     }
 
-    const field = "w-full rounded-lg border border-stone-700 bg-stone-950 px-4 py-2.5 text-stone-100 placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-pink-500"
-
     return (
         <form onSubmit={handleSubmit} className="mx-auto max-w-3xl py-6">
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-stone-800 pb-6">
                 <div>
-                    <h1 className="text-4xl font-bold tracking-tight text-white">Edit the About page</h1>
+                    <h1 className="text-4xl font-medium tracking-tight text-white">Edit the About page</h1>
                     <p className="mt-1 text-sm text-stone-400">Visitors see the page once it has some text.</p>
                 </div>
                 <div className="flex gap-4 text-sm">
@@ -83,7 +81,7 @@ function AboutForm({ page, token, onSaved }) {
                 </div>
             </div>
 
-            <label htmlFor="about-text" className="block text-sm font-semibold text-stone-200">Text</label>
+            <label htmlFor="about-text" className="block text-sm font-medium text-stone-200">Text</label>
             <p className="mt-1 mb-2 text-xs text-stone-400">Leave an empty line between paragraphs.</p>
             <textarea
                 id="about-text"
@@ -92,16 +90,16 @@ function AboutForm({ page, token, onSaved }) {
                 onChange={(event) => setText(event.target.value)}
                 rows={12}
                 placeholder="Who you are, what you make, and what inspires you…"
-                className={`${field} resize-y`}
+                className="field resize-y"
             />
-            <p className="mt-1 text-right text-xs text-stone-500">{text.length} / {MAX_TEXT}</p>
+            <p className="mt-1 text-right text-xs text-stone-400">{text.length} / {MAX_TEXT}</p>
 
-            <p className="mt-6 text-sm font-semibold text-stone-200">Photo</p>
+            <p className="mt-6 text-sm font-medium text-stone-200">Photo</p>
             <div className="mt-2 flex flex-wrap items-start gap-6">
                 {photoUrl ? (
                     <img src={photoUrl} alt="About page photo" className="h-40 w-32 rounded-lg object-cover" />
                 ) : (
-                    <div className="flex h-40 w-32 items-center justify-center rounded-lg border border-dashed border-stone-700 text-xs text-stone-500">No photo</div>
+                    <div className="flex h-40 w-32 items-center justify-center rounded-lg border border-dashed border-stone-700 text-xs text-stone-400">No photo</div>
                 )}
                 <div className="space-y-3">
                     <label className="block">
@@ -125,7 +123,7 @@ function AboutForm({ page, token, onSaved }) {
                             Remove photo
                         </button>
                     )}
-                    <p className="text-xs text-stone-500">JPEG, PNG, WebP or GIF, up to 10 MB.</p>
+                    <p className="text-xs text-stone-400">JPEG, PNG, WebP or GIF, up to 10 MB.</p>
                 </div>
             </div>
 
@@ -133,7 +131,7 @@ function AboutForm({ page, token, onSaved }) {
                 <button
                     type="submit"
                     disabled={saving || uploading || !changed}
-                    className="rounded-lg bg-pink-600 px-6 py-2.5 font-medium text-white transition-colors hover:bg-pink-500 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="btn-primary"
                 >
                     {saving ? "Saving…" : "Save"}
                 </button>

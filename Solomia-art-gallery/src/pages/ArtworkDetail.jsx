@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom"
 import { motion } from "framer-motion"
 import API_URL from "../config"
 import { categoryLabel } from "../categories"
+import { ArrowLeft, ArrowRight } from "../icons"
 import NotFound from "./NotFound"
 
 const SITE_TITLE = "Solomiia's Gallery"
@@ -92,15 +93,15 @@ function ArtworkDetail({ isAdmin = false }) {
 
     return (
         <div className="mx-auto max-w-6xl">
-            <Link to={state?.from || "/"} state={{ toCollection: true }} className="mb-6 inline-block text-stone-400 transition-colors hover:text-white">
-                ← Back to Gallery
+            <Link to={state?.from || "/"} state={{ toCollection: true }} className="mb-6 inline-flex items-center gap-2 text-stone-400 transition-colors hover:text-white">
+                <ArrowLeft /> Back to Gallery
             </Link>
 
             <motion.div
                 key={artwork.id}
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4 }}
+                transition={{ duration: 0.4, ease: "easeOut" }}
                 className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2"
             >
                 <button
@@ -112,8 +113,8 @@ function ArtworkDetail({ isAdmin = false }) {
                 </button>
 
                 <div>
-                    {artwork.featured && <p className="mb-2 font-medium text-pink-300">Featured artwork</p>}
-                    <h1 className="text-4xl font-bold tracking-tight text-white">{artwork.title}</h1>
+                    {artwork.featured && <p className="mb-2 text-stone-400">Featured artwork</p>}
+                    <h1 className="text-4xl font-medium tracking-tight text-white">{artwork.title}</h1>
                     <Link
                         to={`/?category=${artwork.category}`}
                         state={{ toCollection: true }}
@@ -128,7 +129,7 @@ function ArtworkDetail({ isAdmin = false }) {
                     {!isAdmin && (
                         <Link
                             to={`/contact?artwork=${artwork.id}`}
-                            className="mt-8 inline-block rounded-lg bg-pink-600 px-6 py-2.5 font-medium text-white transition-colors hover:bg-pink-500"
+                            className="btn-primary mt-8"
                         >
                             Ask about this piece
                         </Link>
@@ -138,9 +139,9 @@ function ArtworkDetail({ isAdmin = false }) {
 
             <nav aria-label="More artworks" className="mt-12 flex justify-between gap-6 border-t border-stone-800 pt-6 text-stone-300">
                 {previous
-                    ? <Link to={`/artwork/${previous.id}`} state={state} className="transition-colors hover:text-white">← {previous.title}</Link>
+                    ? <Link to={`/artwork/${previous.id}`} state={state} aria-label={`Previous: ${previous.title}`} className="inline-flex items-center gap-2 transition-colors hover:text-white"><ArrowLeft /> {previous.title}</Link>
                     : <span />}
-                {next && <Link to={`/artwork/${next.id}`} state={state} className="text-right transition-colors hover:text-white">{next.title} →</Link>}
+                {next && <Link to={`/artwork/${next.id}`} state={state} aria-label={`Next: ${next.title}`} className="inline-flex items-center gap-2 text-right transition-colors hover:text-white">{next.title} <ArrowRight /></Link>}
             </nav>
 
             {/* Native dialog: Escape and keyboard focus work without extra code */}
@@ -151,7 +152,7 @@ function ArtworkDetail({ isAdmin = false }) {
                 className="m-0 h-full max-h-none w-full max-w-none cursor-zoom-out bg-black/95 p-4 backdrop:bg-black"
             >
                 <img src={artwork.imageUrl} alt={artwork.title} className="h-full w-full object-contain" />
-                <button className="absolute right-4 top-4 rounded-lg bg-stone-900 px-4 py-2 font-medium text-white hover:bg-stone-700">
+                <button className="btn absolute right-4 top-4 bg-stone-900 text-white hover:bg-stone-700">
                     Close
                 </button>
             </dialog>

@@ -22,6 +22,15 @@ the same rule instead of adding colours, cards or decoration.
 most colourful thing on screen, and the single pink button shows at a glance
 what to do next.
 
+## Quiet interface: plain name, medium weight, shared controls
+The logo is the name alone, without an emoji. Headings use medium weight, labels
+use normal sentence case, and only a few line icons are drawn (`src/icons.jsx`).
+Buttons and fields come from `.btn-primary`, `.btn-secondary` and `.field` in
+`src/index.css`. The navbar has the same width as the pages.
+
+**Why:** bold type, capitals and emoji competed with the art, and buttons had
+several sizes. One shared set keeps new pages the same.
+
 ## The gallery filter lives in the address
 For example `/?category=STILL_LIFE`.
 

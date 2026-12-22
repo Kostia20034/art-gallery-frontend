@@ -22,7 +22,7 @@ function About({ page, isAdmin }) {
     if (paragraphs.length === 0 && !isAdmin) return <NotFound />
 
     return (
-        <article className="mx-auto max-w-5xl py-6 md:py-12">
+        <article className="mx-auto max-w-6xl py-6 md:py-12">
             {isAdmin && (
                 <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-stone-700 bg-stone-900 p-4 text-sm text-stone-300">
                     <p role="note">
@@ -46,7 +46,7 @@ function About({ page, isAdmin }) {
                 )}
 
                 <div className="max-w-prose">
-                    <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl">About me</h1>
+                    <h1 className="text-4xl font-medium tracking-tight text-white sm:text-5xl">About me</h1>
 
                     <div className="mt-6 space-y-4 text-lg leading-relaxed text-stone-300">
                         {paragraphs.map((paragraph, index) => (
@@ -58,7 +58,7 @@ function About({ page, isAdmin }) {
                     {!isAdmin && (
                         <Link
                             to="/contact"
-                            className="mt-8 inline-block rounded-lg bg-pink-600 px-6 py-3 font-medium text-white transition-colors hover:bg-pink-500"
+                            className="btn-primary mt-8"
                         >
                             Get in touch
                         </Link>

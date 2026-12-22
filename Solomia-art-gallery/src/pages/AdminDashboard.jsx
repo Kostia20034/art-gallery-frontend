@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import API_URL from "../config";
 import { readError } from "../api";
 import { CATEGORIES, categoryLabel } from "../categories";
+import { ArrowLeft, ArrowRight, Close } from "../icons";
 
 // fetch only throws when the network fails, so a refused request has to be
 // turned into an error here or it would be reported as a success.
@@ -184,7 +185,7 @@ function AdminDashboard({ token }) {
 
             setImageUrl(data.url);
             setUploadError("");
-            toast.success("Image uploaded successfully!");
+            toast.success("Image uploaded");
         } catch (error) {
             console.error("Error uploading image:", error);
             const message = error.name === "AbortError"
@@ -228,7 +229,7 @@ function AdminDashboard({ token }) {
                     }
                 );
                 await ensureOk(response, "Failed to save artwork");
-                toast.success("Artwork updated successfully!");
+                toast.success("Artwork updated");
             } else {
                 const response = await fetch(
                     `${API_URL}/api/v1/artworks`,
@@ -239,7 +240,7 @@ function AdminDashboard({ token }) {
                     }
                 );
                 await ensureOk(response, "Failed to save artwork");
-                toast.success("New artwork added successfully!");
+                toast.success("Artwork added");
             }
 
             setShowEditor(false);
@@ -270,7 +271,7 @@ function AdminDashboard({ token }) {
                 }
             );
             await ensureOk(response, "Failed to delete artwork");
-            toast.success("Artwork deleted successfully!");
+            toast.success("Artwork deleted");
             reload();
         } catch (error) {
             console.error("Error deleting artwork:", error);
@@ -279,13 +280,13 @@ function AdminDashboard({ token }) {
     };
 
     return (
-        <div className="max-w-7xl mx-auto relative">
+        <div className="max-w-6xl mx-auto relative">
 
             {/* HEADER AREA */}
-            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-10 border-b border-stone-800 pb-6">
+            <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-10 border-b border-stone-800 pb-6">
                 <div>
-                    <h1 className="text-4xl font-bold tracking-tight text-white">
-                        Admin Dashboard
+                    <h1 className="text-4xl font-medium tracking-tight text-white">
+                        Admin dashboard
                     </h1>
                     <p className="text-sm text-stone-400 mt-1">Add, edit and remove artworks, edit the About page, and read contact messages</p>
                 </div>
@@ -293,38 +294,38 @@ function AdminDashboard({ token }) {
                 <div className="flex flex-wrap gap-3">
                     <Link
                         to="/admin/about"
-                        className="border border-stone-700 hover:border-stone-500 text-stone-200 hover:text-white font-medium py-2.5 px-5 rounded-lg transition-colors"
+                        className="btn-secondary"
                     >
                         About page
                     </Link>
 
                     <button
                         onClick={openMessages}
-                        className="cursor-pointer border border-stone-700 hover:border-stone-500 text-stone-200 hover:text-white font-medium py-2.5 px-5 rounded-lg transition-colors"
+                        className="btn-secondary"
                     >
                         Messages
                     </button>
 
                     <button
                         onClick={openCreate}
-                        className="cursor-pointer bg-pink-600 hover:bg-pink-500 text-white font-medium py-2.5 px-5 rounded-lg transition-colors"
+                        className="btn-primary"
                     >
                         Add artwork
                     </button>
                 </div>
             </div>
 
-            <div className="max-w-7xl mx-auto">
+            <div className="max-w-6xl mx-auto">
                 {/* =========================
                     THE MODAL / FORM EDITOR
                    ========================= */}
                 {showEditor && (
-                    <div className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-sm">
-                        <div className="bg-stone-900 border border-stone-700 rounded-lg w-full max-w-2xl overflow-hidden">
+                    <div className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-stone-950/80">
+                        <div className="bg-stone-900 border border-stone-700 rounded-xl w-full max-w-2xl overflow-hidden">
 
                             {/* Modal Banner */}
                             <div className="px-6 py-4 border-b border-stone-800">
-                                <h3 className="text-xl font-bold text-white">
+                                <h3 className="text-xl font-medium text-white">
                                     {editingArtwork ? "Edit artwork" : "Add artwork"}
                                 </h3>
                             </div>
@@ -332,60 +333,60 @@ function AdminDashboard({ token }) {
                             {/* Form Inputs Grid */}
                             <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[70vh] overflow-y-auto">
                                 <div className="md:col-span-2">
-                                    <label className="block text-xs font-bold text-stone-300 mb-1">Title *</label>
+                                    <label className="block text-sm font-medium text-stone-300 mb-2">Title *</label>
                                     <input
                                         type="text"
                                         value={title}
                                         onChange={(e) => setTitle(e.target.value)}
-                                        className="w-full bg-stone-950 border border-stone-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-500 transition"
-                                        placeholder="Artwork Title"
+                                        className="field"
+                                        placeholder="Pink Static"
                                     />
                                 </div>
 
                                 <div className="md:col-span-2">
-                                    <label className="block text-xs font-bold text-stone-300 mb-1">Description *</label>
+                                    <label className="block text-sm font-medium text-stone-300 mb-2">Description *</label>
                                     <textarea
                                         value={description}
                                         maxLength={1000}
                                         onChange={(e) => setDescription(e.target.value)}
                                         rows="3"
-                                        className="w-full bg-stone-950 border border-stone-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-500 transition resize-none"
-                                        placeholder="Write an insightful narrative for this piece..."
+                                        className="field resize-none"
+                                        placeholder="What it shows, how it was made"
                                     />
                                 </div>
 
                                 <div className="md:col-span-2">
-                                    <label className="block text-xs font-bold text-stone-300 mb-1">
-                                        Upload Image
+                                    <label className="block text-sm font-medium text-stone-300 mb-2">
+                                        Upload image
                                     </label>
                                     <input
                                         type="file"
                                         accept="image/*"
                                         onChange={handleFileUpload}
                                         disabled={uploading}
-                                        className="w-full bg-stone-950 border border-stone-700 rounded-lg px-4 py-2 text-white text-sm file:mr-4 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:bg-pink-600 file:text-white file:font-semibold file:cursor-pointer hover:file:bg-pink-500"
+                                        className="w-full bg-stone-950 border border-stone-700 rounded-lg px-4 py-2 text-white text-sm file:mr-4 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:bg-stone-800 file:text-white file:font-medium file:cursor-pointer hover:file:bg-pink-500"
                                     />
-                                    {uploading && <p className="text-xs text-pink-300 mt-1">Uploading...</p>}
-                                    {uploadError && <p className="text-xs text-rose-400 mt-1">{uploadError}</p>}
+                                    {uploading && <p className="text-sm text-stone-300 mt-2">Uploading…</p>}
+                                    {uploadError && <p className="text-sm text-rose-400 mt-2">{uploadError}</p>}
                                 </div>
 
                                 <div className="md:col-span-2">
-                                    <label className="block text-xs font-bold text-stone-300 mb-1">Image URL *</label>
+                                    <label className="block text-sm font-medium text-stone-300 mb-2">Image URL *</label>
                                     <input
                                         type="text"
                                         value={imageUrl}
                                         onChange={(e) => setImageUrl(e.target.value)}
-                                        className="w-full bg-stone-950 border border-stone-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-500 transition text-sm"
+                                        className="field"
                                         placeholder="https://example.com/image.jpg"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-bold text-stone-300 mb-1">Category</label>
+                                    <label className="block text-sm font-medium text-stone-300 mb-2">Category</label>
                                     <select
                                         value={category}
                                         onChange={(e) => setCategory(e.target.value)}
-                                        className="w-full bg-stone-950 border border-stone-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-pink-500 transition"
+                                        className="field"
                                     >
                                         {CATEGORIES.map(({ value, label }) => (
                                             <option key={value} value={value}>{label}</option>
@@ -394,7 +395,7 @@ function AdminDashboard({ token }) {
                                 </div>
 
                                 <div className="flex items-center justify-start bg-stone-950 border border-stone-800 rounded-lg p-3">
-                                    <label className="flex items-center gap-2 cursor-pointer text-sm font-semibold text-stone-300">
+                                    <label className="flex items-center gap-2 cursor-pointer text-sm font-medium text-stone-300">
                                         <input
                                             type="checkbox"
                                             checked={featured}
@@ -410,16 +411,16 @@ function AdminDashboard({ token }) {
                             <div className="bg-stone-950 border-t border-stone-800 px-6 py-4 flex justify-end gap-3">
                                 <button
                                     onClick={() => setShowEditor(false)}
-                                    className="cursor-pointer bg-stone-800 hover:bg-stone-700 text-stone-300 px-5 py-2.5 rounded-lg font-medium transition"
+                                    className="btn-secondary"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     onClick={saveArtwork}
                                     disabled={saving}
-                                    className="cursor-pointer bg-pink-600 hover:bg-pink-500 text-white px-6 py-2.5 rounded-lg font-medium transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                                    className="btn-primary"
                                 >
-                                    {saving ? "Saving..." : "Save Changes"}
+                                    {saving ? "Saving…" : "Save changes"}
                                 </button>
                             </div>
 
@@ -427,37 +428,38 @@ function AdminDashboard({ token }) {
                     </div>
                 )}
                 {showMessages && (
-                    <div className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-sm">
-                        <div className="bg-stone-900 border border-stone-700 rounded-lg w-full max-w-2xl overflow-hidden">
+                    <div className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-stone-950/80">
+                        <div className="bg-stone-900 border border-stone-700 rounded-xl w-full max-w-2xl overflow-hidden">
 
                             <div className="px-6 py-4 border-b border-stone-800 flex justify-between items-center">
-                                <h3 className="text-xl font-bold text-white">Contact messages</h3>
+                                <h3 className="text-xl font-medium text-white">Contact messages</h3>
                                 <button
                                     onClick={() => setShowMessages(false)}
-                                    className="cursor-pointer text-stone-300 hover:text-white text-2xl leading-none"
+                                    aria-label="Close messages"
+                                    className="cursor-pointer p-1 text-stone-400 transition-colors hover:text-white"
                                 >
-                                    &times;
+                                    <Close />
                                 </button>
                             </div>
 
                             <div className="p-6 max-h-[70vh] overflow-y-auto space-y-4">
                                 {loadingMessages ? (
                                     <div className="flex flex-col items-center justify-center py-12">
-                                        <div className="w-8 h-8 border-4 border-pink-500 border-t-transparent rounded-full animate-spin mb-3"></div>
-                                        <p className="text-stone-400 text-sm">Loading messages...</p>
+                                        <div className="w-8 h-8 border-2 border-stone-400 border-t-transparent rounded-full animate-spin mb-3"></div>
+                                        <p className="text-stone-400 text-sm">Loading messages…</p>
                                     </div>
                                 ) : messages.length === 0 ? (
-                                    <p className="text-center text-stone-500 text-sm py-8">No messages yet.</p>
+                                    <p className="text-center text-stone-400 text-sm py-8">No messages yet.</p>
                                 ) : (
                                     messages.map((msg, idx) => (
                                         <div key={idx} className="bg-stone-950 border border-stone-800 rounded-lg p-4">
                                             <div className="flex justify-between items-start mb-2">
                                                 <div>
-                                                    <p className="font-semibold text-stone-200">{msg.name}</p>
+                                                    <p className="font-medium text-stone-200">{msg.name}</p>
                                                     <p className="text-xs text-stone-400">{msg.email}</p>
                                                 </div>
                                                 {msg.createdAt && (
-                                                    <span className="text-[11px] text-stone-500 whitespace-nowrap">
+                                                    <span className="text-xs text-stone-400 whitespace-nowrap">
                                                         {new Date(msg.createdAt).toLocaleString()}
                                                     </span>
                                                 )}
@@ -471,7 +473,7 @@ function AdminDashboard({ token }) {
                             <div className="bg-stone-950 border-t border-stone-800 px-6 py-4 flex justify-end">
                                 <button
                                     onClick={() => setShowMessages(false)}
-                                    className="cursor-pointer bg-stone-800 hover:bg-stone-700 text-stone-300 px-5 py-2.5 rounded-lg font-medium transition"
+                                    className="btn-secondary"
                                 >
                                     Close
                                 </button>
@@ -484,44 +486,41 @@ function AdminDashboard({ token }) {
                     THE ARTWORKS DATA TABLE
                    ========================= */}
                 {loading ? (
-                    <div className="flex flex-col items-center justify-center py-20 bg-stone-900 border border-stone-800 rounded-lg">
-                        <div className="w-10 h-10 border-4 border-pink-500 border-t-transparent rounded-full animate-spin mb-4"></div>
-                        <p className="text-stone-400 font-medium">Loading artworks...</p>
+                    <div className="flex flex-col items-center justify-center py-20 bg-stone-900 border border-stone-800 rounded-xl">
+                        <div className="w-10 h-10 border-2 border-stone-400 border-t-transparent rounded-full animate-spin mb-4"></div>
+                        <p className="text-stone-400 font-medium">Loading artworks…</p>
                     </div>
                 ) : (
-                    <div className="bg-stone-900 border border-stone-800 rounded-lg overflow-hidden">
+                    <div className="bg-stone-900 border border-stone-800 rounded-xl overflow-hidden">
                         <div className="overflow-x-auto">
                             <table className="w-full text-left border-collapse">
                                 <thead>
-                                    <tr className="bg-stone-950 border-b border-stone-800 text-stone-400 uppercase text-xs tracking-wider font-bold">
-                                        <th className="py-4 px-6">Preview</th>
-                                        <th className="py-4 px-6">Title</th>
-                                        <th className="py-4 px-6">Category</th>
-                                        <th className="py-4 px-6 text-right">Actions</th>
+                                    <tr className="bg-stone-950 border-b border-stone-800 text-stone-400 text-sm">
+                                        <th className="py-3 px-6 font-medium">Preview</th>
+                                        <th className="py-3 px-6 font-medium">Title</th>
+                                        <th className="py-3 px-6 font-medium">Category</th>
+                                        <th className="py-3 px-6 text-right font-medium">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-stone-800/60">
                                     {artworks.map((artwork) => (
-                                        <tr key={artwork.id} className="hover:bg-stone-800/40 transition duration-150">
+                                        <tr key={artwork.id} className="transition-colors hover:bg-stone-800/40">
                                             <td className="py-4 px-6">
-                                                <div className="relative group w-14 h-14 rounded-lg overflow-hidden bg-stone-950 border border-stone-800">
+                                                <div className="w-14 h-14 rounded-lg overflow-hidden bg-stone-950 border border-stone-800">
                                                     <img
                                                         src={artwork.imageUrl}
                                                         alt={artwork.title}
-                                                        className="w-full h-full object-cover group-hover:scale-105 transition duration-200"
-                                                        onError={(e) => { e.target.src = "https://via.placeholder.com/80" }}
+                                                        className="h-full w-full object-cover"
+                                                        // A broken picture leaves the dark box empty
+                                                        onError={(e) => { e.currentTarget.style.visibility = "hidden" }}
                                                     />
                                                 </div>
                                             </td>
-                                            <td className="py-4 px-6 font-semibold text-stone-200 max-w-xs truncate">
+                                            <td className="py-4 px-6 font-medium text-stone-200 max-w-xs truncate">
                                                 {artwork.title}
-                                                <div className="flex gap-1.5 mt-1">
-                                                    {artwork.featured && (
-                                                        <span className="text-[10px] bg-pink-950/60 border border-pink-700/50 text-pink-400 px-2 py-0.5 rounded-full font-bold uppercase tracking-wide">
-                                                            ★ Featured
-                                                        </span>
-                                                    )}
-                                                </div>
+                                                {artwork.featured && (
+                                                    <span className="mt-1 block text-sm font-normal text-stone-400">Featured</span>
+                                                )}
                                             </td>
                                             <td className="py-4 px-6 text-sm text-stone-400 font-medium">
                                                 <span className="text-stone-300">
@@ -531,13 +530,13 @@ function AdminDashboard({ token }) {
                                             <td className="py-4 px-6 text-right space-x-2 whitespace-nowrap">
                                                 <button
                                                     onClick={() => openEdit(artwork)}
-                                                    className="cursor-pointer border border-stone-700 hover:border-stone-500 text-stone-200 hover:text-white px-3.5 py-1.5 rounded-lg text-sm font-semibold transition"
+                                                    className="btn-secondary !h-9 !px-4 text-sm"
                                                 >
                                                     Edit
                                                 </button>
                                                 <button
                                                     onClick={() => deleteArtwork(artwork.id)}
-                                                    className="cursor-pointer bg-rose-950/40 hover:bg-rose-900/60 text-rose-400 border border-rose-900/40 px-3.5 py-1.5 rounded-lg text-sm font-semibold transition"
+                                                    className="btn !h-9 border border-stone-700 !px-4 text-sm text-rose-400 hover:border-rose-400"
                                                 >
                                                     Delete
                                                 </button>
@@ -546,7 +545,7 @@ function AdminDashboard({ token }) {
                                     ))}
                                     {artworks.length === 0 && (
                                         <tr>
-                                            <td colSpan="4" className="text-center py-12 text-stone-500 text-sm">
+                                            <td colSpan="4" className="text-center py-12 text-stone-400 text-sm">
                                                 No artworks on this page.
                                             </td>
                                         </tr>
@@ -560,25 +559,25 @@ function AdminDashboard({ token }) {
                 {/* =========================
                     PAGINATION BAR
                    ========================= */}
-                <div className="flex justify-between items-center mt-6 bg-stone-900 border border-stone-800 p-4 rounded-lg">
+                <div className="flex justify-between items-center mt-6">
                     <button
                         disabled={currentPage === 0}
                         onClick={() => setCurrentPage(currentPage - 1)}
-                        className="cursor-pointer px-4 py-2 bg-stone-950 border border-stone-800 rounded-lg text-sm font-semibold text-stone-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-stone-800 transition"
+                        className="btn-secondary gap-2 text-sm"
                     >
-                        ← Previous
+                        <ArrowLeft /> Previous
                     </button>
 
-                    <span className="text-xs font-bold text-stone-400 tracking-wider uppercase">
-                        Page <span className="text-pink-300 font-mono text-sm">{currentPage + 1}</span> of <span className="text-stone-200 font-mono text-sm">{totalPages || 1}</span>
+                    <span className="text-sm tabular-nums text-stone-400">
+                        Page {currentPage + 1} of {totalPages || 1}
                     </span>
 
                     <button
                         disabled={currentPage >= totalPages - 1}
                         onClick={() => setCurrentPage(currentPage + 1)}
-                        className="cursor-pointer px-4 py-2 bg-stone-950 border border-stone-800 rounded-lg text-sm font-semibold text-stone-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-stone-800 transition"
+                        className="btn-secondary gap-2 text-sm"
                     >
-                        Next →
+                        Next <ArrowRight />
                     </button>
                 </div>
             </div>

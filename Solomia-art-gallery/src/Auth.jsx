@@ -4,8 +4,6 @@ import { toast } from "react-hot-toast"
 import API_URL from "./config"
 import { readError } from "./api"
 
-const inputClass = "w-full px-4 py-2.5 border border-stone-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 text-sm text-stone-100 placeholder:text-stone-500 bg-stone-950"
-
 // Admin login. There is no sign-up: visitors need no account, and this page is
 // reached by going to /login directly.
 function Auth({ onLogin }) {
@@ -66,21 +64,18 @@ function Auth({ onLogin }) {
                 onSubmit={handleSubmit}
                 noValidate
                 aria-labelledby="login-title"
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-stone-900 rounded-lg p-8 w-full max-w-md border border-stone-800"
+                className="bg-stone-900 rounded-xl p-6 sm:p-8 w-full max-w-md border border-stone-800"
             >
-                <div className="text-center mb-8">
-                    <div className="w-14 h-14 bg-pink-600 rounded-lg flex items-center justify-center mx-auto mb-4">
-                        <span className="text-white font-bold text-2xl">S</span>
-                    </div>
-                    <h1 id="login-title" className="text-2xl font-bold text-white">Admin login</h1>
-                    <p className="text-stone-400 text-sm mt-1">Sign in to manage Solomiia's gallery</p>
+                <div className="mb-6">
+                    <h1 id="login-title" className="text-3xl font-medium text-white">Admin login</h1>
+                    <p className="text-stone-400 text-sm mt-2">Sign in to manage Solomiia's gallery</p>
                 </div>
 
                 <div className="space-y-4">
                     <div>
-                        <label htmlFor="login-email" className="text-sm font-medium text-stone-300 block mb-1.5">Email</label>
+                        <label htmlFor="login-email" className="text-sm font-medium text-stone-300 block mb-2">Email</label>
                         <input
                             id="login-email"
                             type="email"
@@ -91,11 +86,11 @@ function Auth({ onLogin }) {
                             onChange={edit(setEmail)}
                             aria-invalid={Boolean(error)}
                             aria-describedby={error ? "login-error" : undefined}
-                            className={inputClass}
+                            className="field"
                         />
                     </div>
                     <div>
-                        <label htmlFor="login-password" className="text-sm font-medium text-stone-300 block mb-1.5">Password</label>
+                        <label htmlFor="login-password" className="text-sm font-medium text-stone-300 block mb-2">Password</label>
                         <input
                             id="login-password"
                             type="password"
@@ -105,7 +100,7 @@ function Auth({ onLogin }) {
                             onChange={edit(setPassword)}
                             aria-invalid={Boolean(error)}
                             aria-describedby={error ? "login-error" : undefined}
-                            className={inputClass}
+                            className="field"
                         />
                     </div>
                 </div>
@@ -119,7 +114,7 @@ function Auth({ onLogin }) {
                 <button
                     type="submit"
                     disabled={loading}
-                    className="w-full bg-pink-600 text-white py-2.5 rounded-lg hover:bg-pink-500 transition-colors font-medium mt-6 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    className="btn-primary mt-6 w-full gap-2"
                 >
                     {loading ? (
                         <>

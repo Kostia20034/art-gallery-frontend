@@ -128,7 +128,7 @@ test("a wrong password shows a clear message even when the reply is empty", asyn
 test("an admin lands on the dashboard after login", async () => {
     open("/login", () => json({ token: token("ROLE_ADMIN") }))
     await signIn()
-    expect(await screen.findByText("Admin Dashboard")).toBeTruthy()
+    expect(await screen.findByText("Admin dashboard")).toBeTruthy()
     expect(await screen.findByText("Welcome back")).toBeTruthy()
 })
 
@@ -151,10 +151,10 @@ test("a refused save shows the reason and keeps the form open", async () => {
     localStorage.setItem("token", token("ROLE_ADMIN"))
     open("/admin", () => json({ message: "Description too long" }, 400))
     await userEvent.click(await screen.findByRole("button", { name: "Edit" }))
-    await userEvent.click(screen.getByRole("button", { name: "Save Changes" }))
+    await userEvent.click(screen.getByRole("button", { name: "Save changes" }))
     expect(await screen.findByText("Description too long")).toBeTruthy()
-    expect(screen.queryByText(/successfully/)).toBeNull()
-    expect(screen.getByRole("button", { name: "Save Changes" })).toBeTruthy()
+    expect(screen.queryByText("Artwork updated")).toBeNull()
+    expect(screen.getByRole("button", { name: "Save changes" })).toBeTruthy()
 })
 
 test("an empty description is stopped before it is sent", async () => {
@@ -162,7 +162,7 @@ test("an empty description is stopped before it is sent", async () => {
     open("/admin")
     await userEvent.click(await screen.findByRole("button", { name: "Edit" }))
     await userEvent.clear(screen.getByDisplayValue("Collage"))
-    await userEvent.click(screen.getByRole("button", { name: "Save Changes" }))
+    await userEvent.click(screen.getByRole("button", { name: "Save changes" }))
     expect(await screen.findByText(/Please fill in Title/)).toBeTruthy()
     expect(fetch.mock.calls.some(([, options]) => options?.method === "PUT")).toBe(false)
 })
@@ -173,7 +173,7 @@ test("a refused delete is not reported as a success", async () => {
     open("/admin", () => empty(403))
     await userEvent.click(await screen.findByRole("button", { name: "Delete" }))
     await waitFor(() => expect(screen.getByText(/server refused the request/)).toBeTruthy())
-    expect(screen.queryByText(/successfully/)).toBeNull()
+    expect(screen.queryByText("Artwork deleted")).toBeNull()
 })
 
 const artworkApi = (method, path) => json(path.endsWith("/2") ? cat : art)
@@ -205,13 +205,13 @@ test("only featured pieces are labelled as featured", async () => {
     open("/artwork/1", artworkApi)
     await screen.findByRole("heading", { name: "Chaos" })
     expect(screen.queryByText("Featured artwork")).toBeNull()
-    await userEvent.click(await screen.findByRole("link", { name: "Rivers →" }))
+    await userEvent.click(await screen.findByRole("link", { name: "Next: Rivers" }))
     expect(await screen.findByText("Featured artwork")).toBeTruthy()
 })
 
 test("arrow keys move between artworks, except while zoomed in", async () => {
     open("/artwork/1", artworkApi)
-    await screen.findByRole("link", { name: "Rivers →" })
+    await screen.findByRole("link", { name: "Next: Rivers" })
     await userEvent.click(await screen.findByRole("button", { name: "View Chaos full size" }))
     await userEvent.keyboard("{ArrowRight}")
     expect(window.location.pathname).toBe("/artwork/1")
@@ -314,8 +314,8 @@ test("the admin list loads again after a save", async () => {
     const lists = () => fetch.mock.calls.filter(([url, options]) => !options && url.includes("size=10")).length
     await userEvent.click(await screen.findByRole("button", { name: "Edit" }))
     const before = lists()
-    await userEvent.click(screen.getByRole("button", { name: "Save Changes" }))
-    expect(await screen.findByText("Artwork updated successfully!")).toBeTruthy()
+    await userEvent.click(screen.getByRole("button", { name: "Save changes" }))
+    expect(await screen.findByText("Artwork updated")).toBeTruthy()
     await waitFor(() => expect(lists()).toBe(before + 1))
 })
 

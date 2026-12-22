@@ -8,9 +8,32 @@
     color-scheme: dark;
   }
 
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-stone-300;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;
     }
+  }
+}
+
+/* Shared controls, so every button and field has the same size on every page */
+@layer components {
+  .btn {
+    @apply inline-flex h-11 cursor-pointer items-center justify-center rounded-lg px-5 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply btn bg-pink-600 text-white hover:bg-pink-700;
+  }
+
+  .btn-secondary {
+    @apply btn border border-stone-700 text-stone-200 hover:border-stone-500 hover:text-white;
+  }
+
+  .field {
+    @apply w-full rounded-lg border border-stone-700 bg-stone-950 px-4 py-2.5 text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-pink-500;
   }
 }
