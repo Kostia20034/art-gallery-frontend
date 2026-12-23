@@ -1,3 +1,4 @@
+// The admin's page for writing the About text and choosing a photo
 import { useState } from "react"
 import { Link } from "react-router-dom"
 import { toast } from "react-hot-toast"
@@ -17,6 +18,7 @@ function AboutEditor({ page, token, onSaved }) {
     return <AboutForm key={`${page.text}#${page.photoUrl}`} page={page} token={token} onSaved={onSaved} />
 }
 
+// The form itself. Nothing is changed for visitors until Save is pressed.
 function AboutForm({ page, token, onSaved }) {
     const [text, setText] = useState(page.text)
     const [photoUrl, setPhotoUrl] = useState(page.photoUrl)
@@ -24,8 +26,10 @@ function AboutForm({ page, token, onSaved }) {
     const [saving, setSaving] = useState(false)
     const [status, setStatus] = useState({ kind: "", message: "" })
 
+    // Save can only be pressed when something is different from the saved version
     const changed = text !== page.text || photoUrl !== page.photoUrl
 
+    // Runs when a photo is chosen: uploads it and shows it in the form
     const handlePhoto = async (event) => {
         const file = event.target.files[0]
         event.target.value = "" // lets the same file be picked again
@@ -42,6 +46,7 @@ function AboutForm({ page, token, onSaved }) {
         }
     }
 
+    // Runs when Save is pressed: sends the text and photo address to the server
     const handleSubmit = async (event) => {
         event.preventDefault()
         setSaving(true)

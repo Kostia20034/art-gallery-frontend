@@ -1,3 +1,4 @@
+// The "About me" page: the artist's own words and photo, written by the admin
 import { useEffect } from "react"
 import { Link } from "react-router-dom"
 import { aboutParagraphs } from "../api"
@@ -7,6 +8,7 @@ const SITE_TITLE = "Solomiia's Gallery"
 
 // page is undefined while loading, null if it failed, else { text, photoUrl }
 function About({ page, isAdmin }) {
+    // Show "About" in the browser tab, and put the normal title back when leaving
     useEffect(() => {
         document.title = `About · ${SITE_TITLE}`
         return () => { document.title = SITE_TITLE }
@@ -23,6 +25,7 @@ function About({ page, isAdmin }) {
 
     return (
         <article className="mx-auto max-w-6xl py-6 md:py-12">
+            {/* A note only the admin sees */}
             {isAdmin && (
                 <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-stone-700 bg-stone-900 p-4 text-sm text-stone-300">
                     <p role="note">
