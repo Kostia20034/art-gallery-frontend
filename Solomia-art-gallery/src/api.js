@@ -1,3 +1,4 @@
+// Small helpers shared by several pages, mostly for talking to the server
 import API_URL from "./config"
 
 // Turns a failed response into a message we can show. The body may be empty or
@@ -16,6 +17,8 @@ export async function uploadImage(file, token) {
 
     const formData = new FormData()
     formData.append("file", file)
+
+    // Give up after 20 seconds instead of waiting forever
     const controller = new AbortController()
     const timeoutId = window.setTimeout(() => controller.abort(), 20000)
     try {
