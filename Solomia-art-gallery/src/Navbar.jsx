@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom"
 
+// The menu at the top of every page. It shows only the links that make sense for
+// the person looking: Contact for visitors, Admin and Logout for the admin.
 function Navbar({ isAdmin, isLoggedIn, onLogout, showAbout }) {
     return (
         <nav className="border-b border-stone-800 bg-stone-950 px-6 py-3 md:px-10">

@@ -12,6 +12,8 @@ function Auth({ onLogin }) {
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState("")
 
+    // Runs when "Log in" is pressed: sends the email and password to the server and
+    // either logs the admin in or explains what went wrong
     const handleSubmit = async (event) => {
         event.preventDefault()
         if (!email.trim() || !password) {
@@ -111,6 +113,7 @@ function Auth({ onLogin }) {
                     </p>
                 )}
 
+                {/* While waiting, the button shows a spinner and cannot be pressed again */}
                 <button
                     type="submit"
                     disabled={loading}
