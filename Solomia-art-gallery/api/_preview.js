@@ -12,17 +12,20 @@ export const API_URL = "https://art-gallery-api-production-683f.up.railway.app"
 const SITE_NAME = "Solomiia's Gallery"
 const API_TIMEOUT_MS = 2500
 
+// Makes text safe to put inside a web page, so a title cannot break the page
 const escapeHtml = (text) => String(text)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
 
+// Cuts a long description to fit a preview
 const shorten = (text, limit = 200) => {
     const clean = String(text || "").replace(/\s+/g, " ").trim()
     return clean.length <= limit ? clean : `${clean.slice(0, limit - 1).trimEnd()}…`
 }
 
+// Finds one of the page's hidden preview tags, and fills in a new value
 const metaPattern = (key) =>
     new RegExp(`(<meta\\s+(?:property|name)="${key}"\\s+content=")[^"]*(")`)
 
@@ -51,6 +54,7 @@ export function renderPreview(html, artwork, pageUrl) {
     return page
 }
 
+// Sends the page, and says how long copies of it may be kept
 const htmlResponse = (body, cacheSeconds) => new Response(body, {
     headers: {
         "Content-Type": "text/html; charset=utf-8",
@@ -59,6 +63,7 @@ const htmlResponse = (body, cacheSeconds) => new Response(body, {
     },
 })
 
+// Gets the artwork from the server; any problem simply means "no artwork"
 async function loadArtwork(id, fetchImpl) {
     if (!/^\d{1,9}$/.test(id || "")) return null
     try {
@@ -84,6 +89,7 @@ async function loadIndex(origin, fetchImpl) {
     }
 }
 
+// The whole job: load the page and the artwork together, then combine them
 export async function handlePreview(request, { fetchImpl = fetch, readIndex = loadIndex } = {}) {
     const url = new URL(request.url)
     const id = url.searchParams.get("id")
