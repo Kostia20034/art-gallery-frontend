@@ -1,3 +1,5 @@
+# GitHub runs all of this by itself on every push to main and on every pull
+# request, so a mistake is noticed early.
 name: Tests
 
 on:
@@ -21,6 +23,7 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: Solomia-art-gallery/package-lock.json
+      # Install, look for likely mistakes, run the tests, and check that it builds
       - run: npm ci
       - run: npm run lint
       - run: npm test
