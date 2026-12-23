@@ -1,3 +1,4 @@
+// The contact page: visitors send the artist a message without an account
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import API_URL from "../config";
@@ -6,6 +7,7 @@ import { categoryLabel } from "../categories";
 import WallLabel from "../WallLabel";
 
 function Contact() {
+  // What the visitor has typed, and what to tell them after sending
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -35,6 +37,8 @@ function Contact() {
     return () => { active = false; };
   }, [artworkId]);
 
+  // Runs when "Send message" is pressed. The form is emptied only if the message
+  // arrived; otherwise the text stays, so nothing has to be typed again.
   const handleSubmit = async (e) => {
     e.preventDefault();
     setStatus("");
@@ -80,6 +84,7 @@ function Contact() {
           <p className="mt-2 text-sm text-stone-400">Send a message for commissions, questions, or just to say hello</p>
         </div>
 
+        {/* The piece the visitor is asking about, if they came from an artwork page */}
         {artwork && (
           <Link
             to={`/artwork/${artwork.id}`}
@@ -96,44 +101,44 @@ function Contact() {
         <div className="space-y-4">
           <div>
             <label htmlFor="contact-name" className="mb-2 block text-sm font-medium text-stone-300">Name</label>
-          <input
-            id="contact-name"
-            type="text"
-            autoComplete="name"
-            minLength={2}
-            maxLength={100}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            className="field"
-          />
+            <input
+              id="contact-name"
+              type="text"
+              autoComplete="name"
+              minLength={2}
+              maxLength={100}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              className="field"
+            />
           </div>
 
           <div>
             <label htmlFor="contact-email" className="mb-2 block text-sm font-medium text-stone-300">Email</label>
-          <input
-            id="contact-email"
-            type="email"
-            autoComplete="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            className="field"
-          />
+            <input
+              id="contact-email"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="field"
+            />
           </div>
 
           <div>
             <label htmlFor="contact-message" className="mb-2 block text-sm font-medium text-stone-300">Message</label>
-          <textarea
-            id="contact-message"
-            maxLength={1000}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            rows="5"
-            required
-            className="field resize-none"
-          />
+            <textarea
+              id="contact-message"
+              maxLength={1000}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              rows="5"
+              required
+              className="field resize-none"
+            />
           </div>
         </div>
 
