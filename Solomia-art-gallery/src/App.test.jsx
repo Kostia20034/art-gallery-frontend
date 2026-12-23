@@ -1,13 +1,18 @@
+// Automatic checks of the whole site. Each test opens a page the way a person
+// would, clicks and types, and checks what appears on screen. The server is
+// replaced by a stand-in, so the tests never touch real artworks or messages.
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import { cleanup, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "react-hot-toast"
 import App from "./App"
 
+// Two made-up artworks, and short ways to build the server's answers
 const cat = { id: 2, title: "Rivers", description: "A cat", imageUrl: "b.jpg", category: "STILL_LIFE", featured: true }
 const art = { id: 1, title: "Chaos", description: "Collage", imageUrl: "a.jpg", category: "ABSTRACT", featured: false }
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status })
 const empty = (status) => new Response(null, { status })
+// A made-up login token that is valid for an hour unless told otherwise
 const token = (role, secondsLeft = 3600) =>
     `x.${btoa(JSON.stringify({ role, exp: Math.floor(Date.now() / 1000) + secondsLeft }))}.x`
 
@@ -30,6 +35,7 @@ const open = (path, answer = () => empty(500), list = everyArtwork) => {
     render(<App />)
 }
 
+// Before each test: start clean, and fill in what the test browser lacks
 beforeEach(() => {
     localStorage.clear()
     window.scrollTo = () => {}
@@ -39,6 +45,8 @@ beforeEach(() => {
     HTMLDialogElement.prototype.close = function () { this.open = false }
     vi.spyOn(console, "error").mockImplementation(() => {})
 })
+
+// After each test: remove everything, so tests cannot affect each other
 afterEach(() => {
     cleanup()
     toast.remove()
@@ -67,6 +75,7 @@ test("an expired session counts as logged out", async () => {
     expect(screen.queryByRole("button", { name: "Logout" })).toBeNull()
 })
 
+// Fills in the login form and presses the button
 const signIn = async () => {
     await userEvent.type(screen.getByPlaceholderText("you@example.com"), "a@example.com")
     await userEvent.type(screen.getByPlaceholderText("••••••••"), "secret1")
@@ -176,6 +185,7 @@ test("a refused delete is not reported as a success", async () => {
     expect(screen.queryByText("Artwork deleted")).toBeNull()
 })
 
+// A server that knows both artworks
 const artworkApi = (method, path) => json(path.endsWith("/2") ? cat : art)
 
 test("the category filter shows matching art and survives Back", async () => {
@@ -258,6 +268,7 @@ test("a missing artwork says so in the browser tab", async () => {
     expect(document.title).toBe("Artwork not found · Solomiia's Gallery")
 })
 
+// Fills in the contact form and presses the button
 const sendMessage = async () => {
     await userEvent.type(screen.getByLabelText("Name"), "Mina")
     await userEvent.type(screen.getByPlaceholderText("you@example.com"), "mina@example.com")
@@ -336,6 +347,8 @@ const aboutApi = (saved = { text: "", photoUrl: "" }) => (method, path) => {
     if (path === "/api/v1/images/upload") return json({ url: "https://example.com/me.jpg" })
     return empty(500)
 }
+
+// Every time the page was saved
 const aboutSaves = () => fetch.mock.calls.filter(([, options]) => options?.method === "PUT")
 
 test("visitors get no About page until it has text", async () => {

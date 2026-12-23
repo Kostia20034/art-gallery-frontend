@@ -1,4 +1,5 @@
 // @vitest-environment node
+// Checks the previews that appear when an artwork link is shared in a chat
 import { readFileSync } from "node:fs"
 import { expect, test, vi } from "vitest"
 import { API_URL, handlePreview, renderPreview } from "./_preview.js"
@@ -7,6 +8,7 @@ import { API_URL, handlePreview, renderPreview } from "./_preview.js"
 const indexHtml = readFileSync(new URL("../index.html", import.meta.url), "utf8")
 const billy = { id: 5, title: "Billy", description: "A dog\non a \"sunny\" day <3", imageUrl: "https://img.example.com/billy.jpg" }
 
+// Reads one of the page's hidden preview tags
 const meta = (html, key) => html.match(new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`))?.[1]
 const request = (id) => new Request(`https://gallery.example.com/api/artwork-preview?id=${id}`)
 

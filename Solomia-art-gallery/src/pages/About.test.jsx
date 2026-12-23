@@ -1,3 +1,4 @@
+// Checks how the About text is split into paragraphs
 import { expect, test } from "vitest"
 import { aboutParagraphs } from "../api"
 
