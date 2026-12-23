@@ -1,3 +1,5 @@
+// The friendly "nothing here" page. Other pages reuse it with their own title
+// and message, for example "Artwork not found".
 import { Link } from "react-router-dom"
 
 function NotFound({

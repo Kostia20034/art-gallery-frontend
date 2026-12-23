@@ -1,3 +1,5 @@
+// The home page: an introduction at the top, then the whole collection with
+// buttons to filter it by kind of art
 import { useState, useEffect, useRef } from "react"
 import { Link, useLocation, useSearchParams } from "react-router-dom"
 import { motion } from "framer-motion"
@@ -17,6 +19,7 @@ function Gallery() {
     const [result, setResult] = useState(null)
     const [attempt, setAttempt] = useState(0)
 
+    // Work out which filter is chosen; an unknown one in the address shows everything
     const requested = searchParams.get("category")
     const category = CATEGORIES.some(({ value }) => value === requested) ? requested : ""
     const url = `${API_URL}/api/v1/artworks/all${category ? `?category=${category}` : ""}`
@@ -33,6 +36,7 @@ function Gallery() {
         }, { replace: true, preventScrollReset: true })
     }, [hasOldPage, setSearchParams])
 
+    // Load the artworks, again each time the filter changes or "Try again" is pressed
     useEffect(() => {
         let active = true // ignore a slow answer once another filter is picked
         const loadArtworks = async () => {
@@ -59,6 +63,7 @@ function Gallery() {
 
     const loading = result?.key !== key
 
+    // Runs when a filter button is pressed; an empty category means "All"
     const show = (nextCategory) => {
         setSearchParams(nextCategory ? { category: nextCategory } : {}, { preventScrollReset: true })
     }
@@ -70,6 +75,7 @@ function Gallery() {
             <section ref={collectionRef} id="collection" className="min-h-screen scroll-mt-6">
                 <h2 className="text-3xl font-medium tracking-tight text-white">Collection</h2>
 
+                {/* The filter buttons */}
                 <div role="group" aria-label="Filter by category" className="mb-8 mt-4 flex flex-wrap gap-2">
                     {FILTERS.map(({ value, label }) => (
                         <button
@@ -86,6 +92,7 @@ function Gallery() {
                     ))}
                 </div>
 
+                {/* One of four things: grey boxes while loading, an error, "nothing here", or the art */}
                 {loading ? (
                     <div role="status" aria-label="Loading the collection" className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
                         {Array.from({ length: PLACEHOLDERS }, (_, index) => (

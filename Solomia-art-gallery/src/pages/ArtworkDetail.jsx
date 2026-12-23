@@ -1,3 +1,5 @@
+// The page of a single artwork: a large picture, its story, a full-size view and
+// links to the previous and next piece
 import { useState, useEffect, useRef } from "react"
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom"
 import { motion } from "framer-motion"
@@ -16,6 +18,7 @@ function ArtworkDetail({ isAdmin = false }) {
     const [collection, setCollection] = useState([])
     const zoomRef = useRef(null)
 
+    // Load the artwork whose number is in the address, e.g. /artwork/5
     useEffect(() => {
         let active = true
         const loadArtwork = async () => {
@@ -49,6 +52,8 @@ function ArtworkDetail({ isAdmin = false }) {
     const previous = index > 0 ? collection[index - 1] : null
     const next = index >= 0 ? collection[index + 1] : null
 
+    // The left and right arrow keys also move between artworks, except in the
+    // full-size view or as part of a browser shortcut such as Alt+Left
     useEffect(() => {
         const onKeyDown = (event) => {
             if (zoomRef.current?.open || event.altKey || event.ctrlKey || event.metaKey) return
@@ -68,6 +73,7 @@ function ArtworkDetail({ isAdmin = false }) {
     useEffect(() => { document.title = pageTitle }, [pageTitle])
     useEffect(() => () => { document.title = SITE_TITLE }, [])
 
+    // Still loading: show grey shapes where the picture and title will appear
     if (!loaded) return (
         <div role="status" aria-label="Loading artwork" className="mx-auto grid max-w-6xl animate-pulse grid-cols-1 gap-10 pt-12 lg:grid-cols-2">
             <div className="h-[70vh] rounded-lg bg-stone-800" />
@@ -104,6 +110,7 @@ function ArtworkDetail({ isAdmin = false }) {
                 transition={{ duration: 0.4, ease: "easeOut" }}
                 className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2"
             >
+                {/* The picture; clicking it opens the full-size view */}
                 <button
                     onClick={() => zoomRef.current.showModal()}
                     aria-label={`View ${artwork.title} full size`}
@@ -112,6 +119,7 @@ function ArtworkDetail({ isAdmin = false }) {
                     <img src={artwork.imageUrl} alt={artwork.title} className="max-h-[75vh] rounded-lg" />
                 </button>
 
+                {/* Title, category and description */}
                 <div>
                     {artwork.featured && <p className="mb-2 text-stone-400">Featured artwork</p>}
                     <h1 className="text-4xl font-medium tracking-tight text-white">{artwork.title}</h1>
@@ -137,6 +145,7 @@ function ArtworkDetail({ isAdmin = false }) {
                 </div>
             </motion.div>
 
+            {/* Previous and next piece */}
             <nav aria-label="More artworks" className="mt-12 flex justify-between gap-6 border-t border-stone-800 pt-6 text-stone-300">
                 {previous
                     ? <Link to={`/artwork/${previous.id}`} state={state} aria-label={`Previous: ${previous.title}`} className="inline-flex items-center gap-2 transition-colors hover:text-white"><ArrowLeft /> {previous.title}</Link>

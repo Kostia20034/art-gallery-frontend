@@ -1,3 +1,4 @@
+// The top of the home page: a short welcome beside one chosen artwork
 import { useState, useEffect } from "react"
 import { Link } from "react-router-dom"
 import { motion } from "framer-motion"
@@ -5,6 +6,7 @@ import API_URL from "../config"
 import { categoryLabel } from "../categories"
 import WallLabel from "../WallLabel"
 
+// Asks the server for artworks, and fails clearly if it refuses
 const getJson = async (path) => {
     const response = await fetch(`${API_URL}/api/v1/artworks${path}`)
     if (!response.ok) throw new Error(`Request failed (${response.status})`)
@@ -34,7 +36,12 @@ function Hero() {
 
     return (
         <section className="grid items-center gap-10 pb-16 md:grid-cols-2 md:gap-16 md:pb-24">
-            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: "easeOut" }}>
+            {/* The welcome text, which fades in gently */}
+            <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, ease: "easeOut" }}
+            >
                 <h1 className="text-balance text-4xl font-medium leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
                     Paintings, drawings and collages by Solomiia
                 </h1>
@@ -49,6 +56,7 @@ function Hero() {
                 </a>
             </motion.div>
 
+            {/* The chosen artwork. Its space is kept free while loading, so nothing jumps. */}
             <div className="aspect-[4/5] w-full max-w-md md:ml-auto">
                 {artwork && (
                     <motion.div
