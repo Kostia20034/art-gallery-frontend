@@ -1,3 +1,5 @@
+// The admin's control room: add, edit and delete artworks, upload pictures and
+// read messages from visitors. Only the admin can open it (see App.jsx).
 import { useState, useEffect } from "react";
 import { toast } from "react-hot-toast";
 import { Link } from "react-router-dom";
@@ -17,54 +19,48 @@ const ensureOk = async (response, action) => {
 };
 
 function AdminDashboard({ token }) {
+    // The first part of this file is what the page remembers while it is open
 
-    // =========================
-    // CONTACT MESSAGES STATE
-    // =========================
+    // Messages from visitors
     const [messages, setMessages] = useState([]);
     const [showMessages, setShowMessages] = useState(false);
     const [loadingMessages, setLoadingMessages] = useState(false);
 
-    // =========================
-    // UPLOAD STATE
-    // =========================
+    // Is a picture being uploaded, or an artwork being saved?
     const [uploading, setUploading] = useState(false);
     const [uploadError, setUploadError] = useState("");
     const [saving, setSaving] = useState(false);
 
-    // =========================
-    // DATA STATE
-    // =========================
+    // The list of artworks, shown one page at a time
     const [result, setResult] = useState(null);
     const [currentPage, setCurrentPage] = useState(0);
     const [version, setVersion] = useState(0); // raised after a change, to load the list again
 
+    // The list is loading until the answer for this page and version has arrived
     const key = `${currentPage}#${version}`;
     const loading = result?.key !== key;
     const artworks = result?.artworks ?? [];
     const totalPages = result?.totalPages ?? 0;
     const reload = () => setVersion(current => current + 1);
 
+    // Sent with every admin request: the token proves who is asking
     const requestHeaders = {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`
     };
 
-    // =========================
-    // MODAL STATE
-    // =========================
+    // Is the add/edit window open, and for which artwork? None means a new one.
     const [showEditor, setShowEditor] = useState(false);
     const [editingArtwork, setEditingArtwork] = useState(null);
 
-    // =========================
-    // FORM STATE
-    // =========================
+    // What is typed in the add/edit window
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [imageUrl, setImageUrl] = useState("");
     const [category, setCategory] = useState("LANDSCAPE");
     const [featured, setFeatured] = useState(false);
 
+    // Loads the messages from the contact form
     const fetchMessages = async () => {
         try {
             setLoadingMessages(true);
@@ -87,9 +83,7 @@ function AdminDashboard({ token }) {
         fetchMessages();
     };
 
-    // =========================
-    // FETCH OPERATION
-    // =========================
+    // Loads the current page of artworks, and again after every change
     useEffect(() => {
         let active = true;
         const fetchArtworks = async () => {
@@ -113,9 +107,7 @@ function AdminDashboard({ token }) {
         return () => { active = false; };
     }, [currentPage, key]);
 
-    // =========================
-    // MODE SWITCHERS (CREATE / EDIT)
-    // =========================
+    // "Add artwork" opens the window with empty fields...
     const openCreate = () => {
         setEditingArtwork(null);
         setTitle("");
@@ -126,6 +118,7 @@ function AdminDashboard({ token }) {
         setShowEditor(true);
     };
 
+    // ...and "Edit" opens it filled in with that artwork's details
     const openEdit = (artwork) => {
         setEditingArtwork(artwork);
         setTitle(artwork.title);
@@ -135,10 +128,8 @@ function AdminDashboard({ token }) {
         setFeatured(artwork.featured);
         setShowEditor(true);
     };
-    // =========================
-    // UPLOAD IMAGE OPERATION
-    // =========================
 
+    // Runs when a picture is chosen: checks it, uploads it, and fills in its address
     const handleFileUpload = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -163,6 +154,7 @@ function AdminDashboard({ token }) {
         const formData = new FormData();
         formData.append("file", file);
 
+        // Give up after 20 seconds instead of waiting forever
         const controller = new AbortController();
         const timeoutId = window.setTimeout(() => controller.abort(), 20000);
 
@@ -199,10 +191,9 @@ function AdminDashboard({ token }) {
         }
     };
 
-    // =========================
-    // SAVE OPERATION (POST / PUT)
-    // =========================
+    // Runs when "Save changes" is pressed
     const saveArtwork = async () => {
+        // Catch missing fields here, before anything is sent
         if (title.trim().length < 2 || !description.trim() || !imageUrl.trim()) {
             toast.error("Please fill in Title (at least 2 characters), Description and Image URL");
             return;
@@ -219,6 +210,7 @@ function AdminDashboard({ token }) {
         setSaving(true);
 
         try {
+            // PUT changes an existing artwork, POST adds a new one
             if (editingArtwork) {
                 const response = await fetch(
                     `${API_URL}/api/v1/artworks/${editingArtwork.id}`,
@@ -254,9 +246,7 @@ function AdminDashboard({ token }) {
         }
     };
 
-    // =========================
-    // DELETE OPERATION
-    // =========================
+    // Runs when "Delete" is pressed; asks first, because it cannot be undone
     const deleteArtwork = async (id) => {
         if (!window.confirm("Are you sure you want to delete this artwork?")) {
             return;
@@ -282,7 +272,7 @@ function AdminDashboard({ token }) {
     return (
         <div className="max-w-6xl mx-auto relative">
 
-            {/* HEADER AREA */}
+            {/* Page title and the main buttons */}
             <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-10 border-b border-stone-800 pb-6">
                 <div>
                     <h1 className="text-4xl font-medium tracking-tight text-white">
@@ -316,21 +306,19 @@ function AdminDashboard({ token }) {
             </div>
 
             <div className="max-w-6xl mx-auto">
-                {/* =========================
-                    THE MODAL / FORM EDITOR
-                   ========================= */}
+                {/* The add/edit window, on top of the page */}
                 {showEditor && (
                     <div className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-stone-950/80">
                         <div className="bg-stone-900 border border-stone-700 rounded-xl w-full max-w-2xl overflow-hidden">
 
-                            {/* Modal Banner */}
+                            {/* Window title */}
                             <div className="px-6 py-4 border-b border-stone-800">
                                 <h3 className="text-xl font-medium text-white">
                                     {editingArtwork ? "Edit artwork" : "Add artwork"}
                                 </h3>
                             </div>
 
-                            {/* Form Inputs Grid */}
+                            {/* The fields to fill in */}
                             <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[70vh] overflow-y-auto">
                                 <div className="md:col-span-2">
                                     <label className="block text-sm font-medium text-stone-300 mb-2">Title *</label>
@@ -407,7 +395,7 @@ function AdminDashboard({ token }) {
                                 </div>
                             </div>
 
-                            {/* Modal Actions Footer */}
+                            {/* Cancel and Save */}
                             <div className="bg-stone-950 border-t border-stone-800 px-6 py-4 flex justify-end gap-3">
                                 <button
                                     onClick={() => setShowEditor(false)}
@@ -427,6 +415,8 @@ function AdminDashboard({ token }) {
                         </div>
                     </div>
                 )}
+
+                {/* The messages window */}
                 {showMessages && (
                     <div className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-stone-950/80">
                         <div className="bg-stone-900 border border-stone-700 rounded-xl w-full max-w-2xl overflow-hidden">
@@ -482,9 +472,7 @@ function AdminDashboard({ token }) {
                     </div>
                 )}
 
-                {/* =========================
-                    THE ARTWORKS DATA TABLE
-                   ========================= */}
+                {/* The table of artworks */}
                 {loading ? (
                     <div className="flex flex-col items-center justify-center py-20 bg-stone-900 border border-stone-800 rounded-xl">
                         <div className="w-10 h-10 border-2 border-stone-400 border-t-transparent rounded-full animate-spin mb-4"></div>
@@ -556,9 +544,7 @@ function AdminDashboard({ token }) {
                     </div>
                 )}
 
-                {/* =========================
-                    PAGINATION BAR
-                   ========================= */}
+                {/* Previous and next page of the table */}
                 <div className="flex justify-between items-center mt-6">
                     <button
                         disabled={currentPage === 0}
